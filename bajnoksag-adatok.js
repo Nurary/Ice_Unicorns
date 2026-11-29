@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-11-28T13:59:01.329Z
+// Utolsó frissítés: 2026-11-29T01:55:37.123Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1200,48 +1200,34 @@ window.LEAGUES = {
           },
           {
             "team": "Kohász",
-            "gp": 3,
-            "w": 1,
+            "gp": 4,
+            "w": 2,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 2,
-            "gf": 5,
-            "ga": 11,
-            "pts": 3,
+            "gf": 12,
+            "ga": 14,
+            "pts": 6,
             "logo": "assets/csapatok/kohasz.png"
           },
           {
             "team": "ESMTK Jégtörők",
-            "gp": 2,
-            "w": 1,
+            "gp": 3,
+            "w": 2,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 12,
-            "ga": 6,
-            "pts": 3,
+            "gf": 26,
+            "ga": 10,
+            "pts": 6,
             "logo": "assets/csapatok/esmtk-jegtorok.png"
           },
           {
             "team": "Séra Team",
-            "gp": 2,
-            "w": 0,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 2,
-            "gf": 4,
-            "ga": 13,
-            "pts": 0,
-            "logo": "assets/csapatok/sera-team.png"
-          },
-          {
-            "team": "FTC-Telekom",
             "gp": 3,
             "w": 0,
             "otw": 0,
@@ -1249,8 +1235,22 @@ window.LEAGUES = {
             "otl": 0,
             "sol": 0,
             "v": 3,
-            "gf": 8,
-            "ga": 25,
+            "gf": 7,
+            "ga": 20,
+            "pts": 0,
+            "logo": "assets/csapatok/sera-team.png"
+          },
+          {
+            "team": "FTC-Telekom",
+            "gp": 4,
+            "w": 0,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 4,
+            "gf": 12,
+            "ga": 39,
             "pts": 0,
             "logo": "assets/csapatok/ftc-telekom.png"
           }
@@ -1483,14 +1483,18 @@ window.LEAGUES = {
         "group": "B",
         "time": "16:15",
         "home": "ESMTK Jégtörők",
-        "away": "FTC-Telekom"
+        "away": "FTC-Telekom",
+        "hs": 14,
+        "as": 4
       },
       {
         "date": "2026-11-28",
         "group": "B",
         "time": "19:00",
         "home": "Séra Team",
-        "away": "Kohász"
+        "away": "Kohász",
+        "hs": 3,
+        "as": 7
       },
       {
         "date": "2026-11-29",
@@ -1631,6 +1635,42 @@ window.LEAGUES = {
     ],
     "scorers": [
       {
+        "name": "Gál Martin",
+        "team": "ESMTK Jégtörők",
+        "gp": 3,
+        "g": 9,
+        "a": 0,
+        "pts": 9,
+        "pim": 0
+      },
+      {
+        "name": "Zima Péter",
+        "team": "FTC-Telekom",
+        "gp": 4,
+        "g": 2,
+        "a": 6,
+        "pts": 8,
+        "pim": 0
+      },
+      {
+        "name": "László Zoltán",
+        "team": "FTC-Telekom",
+        "gp": 3,
+        "g": 5,
+        "a": 2,
+        "pts": 7,
+        "pim": 0
+      },
+      {
+        "name": "Juhász Ferenc Hunor",
+        "team": "Kohász",
+        "gp": 4,
+        "g": 6,
+        "a": 0,
+        "pts": 6,
+        "pim": 6
+      },
+      {
         "name": "Kovács Kornél",
         "team": "Lehel HC Amatőr",
         "gp": 3,
@@ -1650,11 +1690,11 @@ window.LEAGUES = {
         "us": true
       },
       {
-        "name": "Zima Péter",
-        "team": "FTC-Telekom",
+        "name": "Varga Tamás Péter",
+        "team": "ESMTK Jégtörők",
         "gp": 3,
-        "g": 2,
-        "a": 4,
+        "g": 4,
+        "a": 2,
         "pts": 6,
         "pim": 0
       },
@@ -1668,26 +1708,17 @@ window.LEAGUES = {
         "pim": 8
       },
       {
-        "name": "Gál Martin",
-        "team": "ESMTK Jégtörők",
-        "gp": 2,
-        "g": 5,
-        "a": 0,
-        "pts": 5,
-        "pim": 0
-      },
-      {
-        "name": "László Zoltán",
-        "team": "FTC-Telekom",
-        "gp": 2,
-        "g": 4,
-        "a": 1,
-        "pts": 5,
-        "pim": 0
-      },
-      {
         "name": "Torma-Birgés Tibor",
         "team": "Lehel HC Amatőr",
+        "gp": 3,
+        "g": 3,
+        "a": 2,
+        "pts": 5,
+        "pim": 2
+      },
+      {
+        "name": "Antoni Krisztián",
+        "team": "ESMTK Jégtörők",
         "gp": 3,
         "g": 3,
         "a": 2,
@@ -1714,11 +1745,11 @@ window.LEAGUES = {
         "pim": 0
       },
       {
-        "name": "Antoni Krisztián",
+        "name": "Szőcs Balázs",
         "team": "ESMTK Jégtörők",
-        "gp": 2,
-        "g": 2,
-        "a": 2,
+        "gp": 3,
+        "g": 3,
+        "a": 1,
         "pts": 4,
         "pim": 0
       },
@@ -1740,34 +1771,6 @@ window.LEAGUES = {
         "pts": 4,
         "pim": 0,
         "us": true
-      },
-      {
-        "name": "Varga Attila",
-        "team": "Ice Unicorns",
-        "gp": 3,
-        "g": 1,
-        "a": 3,
-        "pts": 4,
-        "pim": 2,
-        "us": true
-      },
-      {
-        "name": "Darázs Zoltán",
-        "team": "Lehel HC Amatőr",
-        "gp": 3,
-        "g": 0,
-        "a": 4,
-        "pts": 4,
-        "pim": 2
-      },
-      {
-        "name": "Szőcs Balázs",
-        "team": "ESMTK Jégtörők",
-        "gp": 2,
-        "g": 2,
-        "a": 1,
-        "pts": 3,
-        "pim": 0
       }
     ],
     "attendance": {
@@ -4697,4 +4700,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-11-28T13:59:01.329Z";
+window.LEAGUES_FRISSITVE = "2026-11-29T01:55:37.123Z";
