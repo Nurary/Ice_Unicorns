@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-11-29T14:00:45.335Z
+// Utolsó frissítés: 2026-11-30T02:33:19.808Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1022,8 +1022,8 @@ window.LEAGUES = {
         "home": true,
         "venue": "Ifj. Ocskay Gábor Jégcsarnok, C pálya",
         "logo": "assets/csapatok/ujpesti-ragadozok.png",
-        "us": 7,
-        "them": 0
+        "us": 13,
+        "them": 2
       },
       {
         "id": 88426,
@@ -1053,31 +1053,45 @@ window.LEAGUES = {
         "standings": [
           {
             "team": "HKB Flashes I",
-            "gp": 3,
-            "w": 2,
+            "gp": 4,
+            "w": 3,
             "otw": 0,
             "sow": 1,
             "otl": 0,
             "sol": 0,
             "v": 0,
-            "gf": 13,
-            "ga": 4,
-            "pts": 8,
+            "gf": 18,
+            "ga": 5,
+            "pts": 11,
             "logo": "assets/csapatok/hkb-flashes-i.png"
           },
           {
             "team": "ESMTK Jégpárducok",
-            "gp": 3,
-            "w": 2,
+            "gp": 4,
+            "w": 3,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 12,
-            "ga": 9,
-            "pts": 6,
+            "gf": 18,
+            "ga": 11,
+            "pts": 9,
             "logo": "assets/csapatok/esmtk-jegparducok.png"
+          },
+          {
+            "team": "VIP Crazy Zombies",
+            "gp": 3,
+            "w": 1,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 1,
+            "v": 1,
+            "gf": 7,
+            "ga": 12,
+            "pts": 4,
+            "logo": "assets/csapatok/vip-crazy-zombies.png"
           },
           {
             "team": "Óbudai Gepárd C",
@@ -1095,20 +1109,6 @@ window.LEAGUES = {
           },
           {
             "team": "VIP Wizards",
-            "gp": 2,
-            "w": 1,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 1,
-            "gf": 6,
-            "ga": 8,
-            "pts": 3,
-            "logo": "assets/csapatok/vip-wizards.png"
-          },
-          {
-            "team": "Kárpáti Farkasok",
             "gp": 3,
             "w": 1,
             "otw": 0,
@@ -1116,38 +1116,38 @@ window.LEAGUES = {
             "otl": 0,
             "sol": 0,
             "v": 2,
-            "gf": 6,
-            "ga": 15,
+            "gf": 7,
+            "ga": 13,
             "pts": 3,
-            "logo": "assets/csapatok/karpati-farkasok.png"
+            "logo": "assets/csapatok/vip-wizards.png"
           },
           {
-            "team": "Algyői Olajosok",
-            "gp": 2,
+            "team": "Kárpáti Farkasok",
+            "gp": 4,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 1,
-            "gf": 7,
-            "ga": 3,
+            "v": 3,
+            "gf": 9,
+            "ga": 19,
             "pts": 3,
-            "logo": "assets/csapatok/algyoi-olajosok.png"
+            "logo": "assets/csapatok/karpati-farkasok.png"
           },
           {
-            "team": "VIP Crazy Zombies",
-            "gp": 2,
-            "w": 0,
+            "team": "Algyői Olajosok",
+            "gp": 3,
+            "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
-            "sol": 1,
-            "v": 1,
-            "gf": 3,
+            "sol": 0,
+            "v": 2,
+            "gf": 9,
             "ga": 9,
-            "pts": 1,
-            "logo": "assets/csapatok/vip-crazy-zombies.png"
+            "pts": 3,
+            "logo": "assets/csapatok/algyoi-olajosok.png"
           }
         ]
       },
@@ -1157,30 +1157,30 @@ window.LEAGUES = {
         "standings": [
           {
             "team": "Ice Unicorns",
-            "gp": 3,
-            "w": 3,
+            "gp": 4,
+            "w": 4,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 0,
-            "gf": 16,
-            "ga": 9,
-            "pts": 9,
+            "gf": 29,
+            "ga": 11,
+            "pts": 12,
             "logo": "assets/logo/logo.jpg",
             "us": true
           },
           {
             "team": "Újpesti Ragadozók",
-            "gp": 2,
+            "gp": 3,
             "w": 2,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 0,
-            "gf": 10,
-            "ga": 2,
+            "v": 1,
+            "gf": 12,
+            "ga": 15,
             "pts": 6,
             "logo": "assets/csapatok/ujpesti-ragadozok.png"
           },
@@ -1502,29 +1502,35 @@ window.LEAGUES = {
         "time": "13:50",
         "home": "Ice Unicorns",
         "away": "Újpesti Ragadozók",
-        "hs": 7,
-        "as": 0
+        "hs": 13,
+        "as": 2
       },
       {
         "date": "2026-11-29",
         "group": "A",
         "time": "16:45",
         "home": "VIP Crazy Zombies",
-        "away": "Kárpáti Farkasok"
+        "away": "Kárpáti Farkasok",
+        "hs": 4,
+        "as": 3
       },
       {
         "date": "2026-11-29",
         "group": "A",
         "time": "18:30",
         "home": "Algyői Olajosok",
-        "away": "ESMTK Jégpárducok"
+        "away": "ESMTK Jégpárducok",
+        "hs": 2,
+        "as": 6
       },
       {
         "date": "2026-11-29",
         "group": "A",
         "time": "20:05",
         "home": "HKB Flashes I",
-        "away": "VIP Wizards"
+        "away": "VIP Wizards",
+        "hs": 5,
+        "as": 1
       },
       {
         "date": "2026-12-13",
@@ -1640,10 +1646,20 @@ window.LEAGUES = {
         "name": "Schmidt Zsolt",
         "team": "Ice Unicorns",
         "gp": 4,
-        "g": 5,
-        "a": 6,
-        "pts": 11,
+        "g": 6,
+        "a": 7,
+        "pts": 13,
         "pim": 6,
+        "us": true
+      },
+      {
+        "name": "Visnyei Balázs",
+        "team": "Ice Unicorns",
+        "gp": 4,
+        "g": 7,
+        "a": 3,
+        "pts": 10,
+        "pim": 0,
         "us": true
       },
       {
@@ -1654,16 +1670,6 @@ window.LEAGUES = {
         "a": 0,
         "pts": 9,
         "pim": 0
-      },
-      {
-        "name": "Visnyei Balázs",
-        "team": "Ice Unicorns",
-        "gp": 4,
-        "g": 6,
-        "a": 3,
-        "pts": 9,
-        "pim": 0,
-        "us": true
       },
       {
         "name": "Zima Péter",
@@ -1682,6 +1688,26 @@ window.LEAGUES = {
         "a": 2,
         "pts": 7,
         "pim": 0
+      },
+      {
+        "name": "Varga Attila",
+        "team": "Ice Unicorns",
+        "gp": 4,
+        "g": 2,
+        "a": 5,
+        "pts": 7,
+        "pim": 2,
+        "us": true
+      },
+      {
+        "name": "Fischer Zsolt",
+        "team": "Ice Unicorns",
+        "gp": 4,
+        "g": 2,
+        "a": 5,
+        "pts": 7,
+        "pim": 0,
+        "us": true
       },
       {
         "name": "Juhász Ferenc Hunor",
@@ -1720,16 +1746,6 @@ window.LEAGUES = {
         "pim": 8
       },
       {
-        "name": "Fischer Zsolt",
-        "team": "Ice Unicorns",
-        "gp": 4,
-        "g": 2,
-        "a": 4,
-        "pts": 6,
-        "pim": 0,
-        "us": true
-      },
-      {
         "name": "Torma-Birgés Tibor",
         "team": "Lehel HC Amatőr",
         "gp": 3,
@@ -1748,16 +1764,6 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Varga Attila",
-        "team": "Ice Unicorns",
-        "gp": 4,
-        "g": 2,
-        "a": 3,
-        "pts": 5,
-        "pim": 2,
-        "us": true
-      },
-      {
         "name": "Horváth György",
         "team": "Lehel HC Amatőr",
         "gp": 3,
@@ -1767,21 +1773,21 @@ window.LEAGUES = {
         "pim": 0
       },
       {
-        "name": "Szőcs Balázs",
-        "team": "ESMTK Jégtörők",
+        "name": "Mozsár Péter",
+        "team": "Újpesti Ragadozók",
         "gp": 3,
         "g": 3,
         "a": 1,
         "pts": 4,
-        "pim": 0
+        "pim": 2
       }
     ],
     "attendance": {
-      "homeGames": 1,
-      "homeAvg": 30,
+      "homeGames": 2,
+      "homeAvg": 37,
       "awayAvg": 62,
-      "total": 153,
-      "totalAvg": 51
+      "total": 197,
+      "totalAvg": 49
     }
   }
 };
@@ -4707,14 +4713,14 @@ window.GAME_STATS = [
     "league": "ob4c",
     "opponent": "Újpesti Ragadozók",
     "home": true,
-    "us": 7,
-    "them": 0,
+    "us": 13,
+    "them": 2,
     "skaters": {
       "Fischer Zsolt": {
         "g": 0,
-        "a": 2,
+        "a": 3,
         "pim": 0,
-        "pm": 2
+        "pm": 3
       },
       "Csobaji Gáspár Áron": {
         "g": 0,
@@ -4724,21 +4730,21 @@ window.GAME_STATS = [
       },
       "Varga Attila": {
         "g": 1,
-        "a": 0,
+        "a": 2,
         "pim": 0,
-        "pm": 2
+        "pm": 4
       },
       "Schmidt Zsolt": {
-        "g": 3,
-        "a": 3,
+        "g": 4,
+        "a": 4,
         "pim": 0,
-        "pm": 6
+        "pm": 8
       },
       "Visnyei Balázs": {
-        "g": 2,
+        "g": 3,
         "a": 1,
         "pim": 0,
-        "pm": 3
+        "pm": 4
       },
       "Pintér Mátyás": {
         "g": 0,
@@ -4753,28 +4759,28 @@ window.GAME_STATS = [
         "pm": 0
       },
       "Hadnagy Csongor": {
-        "g": 0,
-        "a": 0,
-        "pim": 0,
-        "pm": 0
-      },
-      "Nagy Dorina": {
-        "g": 0,
+        "g": 1,
         "a": 1,
         "pim": 0,
         "pm": 1
       },
+      "Nagy Dorina": {
+        "g": 0,
+        "a": 2,
+        "pim": 0,
+        "pm": 2
+      },
       "Tobik János": {
+        "g": 2,
+        "a": 0,
+        "pim": 0,
+        "pm": 2
+      },
+      "Patay Péter": {
         "g": 1,
         "a": 0,
         "pim": 0,
         "pm": 1
-      },
-      "Patay Péter": {
-        "g": 0,
-        "a": 0,
-        "pim": 0,
-        "pm": 0
       },
       "Wilhelm Viktor": {
         "g": 0,
@@ -4789,14 +4795,14 @@ window.GAME_STATS = [
         "pm": 0
       },
       "Kovács Péter": {
-        "g": 0,
+        "g": 1,
         "a": 0,
         "pim": 0,
         "pm": 0
       },
       "Maszat": {
         "g": 0,
-        "a": 0,
+        "a": 1,
         "pim": 0,
         "pm": 0
       },
@@ -4815,9 +4821,9 @@ window.GAME_STATS = [
     },
     "goalies": {
       "Kövesi Áron Péter": {
-        "ga": 0,
+        "ga": 2,
         "min": 60,
-        "sv": 3,
+        "sv": 18,
         "w": true
       }
     },
@@ -4829,25 +4835,40 @@ window.GAME_STATS = [
       },
       {
         "p": "2",
+        "us": 6,
+        "them": 1
+      },
+      {
+        "p": "3",
         "us": 4,
-        "them": 0
+        "them": 1
       }
     ],
     "shots": {
       "us": [
         19,
-        0,
-        0
+        23,
+        11
       ],
       "them": [
         3,
-        0,
-        0
+        9,
+        8
       ]
     },
+    "pp": {
+      "n": 2,
+      "g": 2,
+      "t": 51
+    },
+    "pk": {
+      "n": 0,
+      "ga": 0,
+      "t": 0
+    },
     "oppGk": {
-      "sv": 12,
-      "ga": 7
+      "sv": 40,
+      "ga": 13
     },
     "lines": [
       {
@@ -4995,8 +5016,7 @@ window.GAME_STATS = [
         ],
         "a": [
           "Schmidt Zsolt"
-        ],
-        "gwg": true
+        ]
       },
       {
         "per": "1",
@@ -5026,7 +5046,8 @@ window.GAME_STATS = [
         ],
         "a": [
           "Visnyei Balázs"
-        ]
+        ],
+        "gwg": true
       },
       {
         "per": "2",
@@ -5071,7 +5092,8 @@ window.GAME_STATS = [
           0
         ],
         "a": [
-          "Nagy Dorina"
+          "Nagy Dorina",
+          "Fischer Zsolt"
         ]
       },
       {
@@ -5095,9 +5117,147 @@ window.GAME_STATS = [
           7,
           0
         ]
+      },
+      {
+        "per": "2",
+        "t": "37:27",
+        "kind": "gol",
+        "us": true,
+        "who": "Visnyei Balázs",
+        "num": 38,
+        "score": [
+          8,
+          0
+        ],
+        "a": [
+          "Schmidt Zsolt",
+          "Varga Attila"
+        ]
+      },
+      {
+        "per": "2",
+        "t": "38:35",
+        "kind": "gol",
+        "us": false,
+        "who": "Szász Tibor",
+        "num": 81,
+        "score": [
+          8,
+          1
+        ],
+        "a": [
+          "Mozsár Péter"
+        ]
+      },
+      {
+        "per": "2",
+        "t": "39:26",
+        "kind": "gol",
+        "us": true,
+        "who": "Patay Péter",
+        "num": 74,
+        "score": [
+          9,
+          1
+        ]
+      },
+      {
+        "per": "3",
+        "t": "40:56",
+        "kind": "kiall",
+        "us": false,
+        "who": "Jákim Tibor",
+        "num": 10,
+        "min": 2,
+        "cause": "gáncsolás"
+      },
+      {
+        "per": "3",
+        "t": "41:24",
+        "kind": "gol",
+        "us": true,
+        "who": "Hadnagy Csongor",
+        "num": 76,
+        "score": [
+          10,
+          1
+        ],
+        "adv": "+1"
+      },
+      {
+        "per": "3",
+        "t": "43:57",
+        "kind": "gol",
+        "us": false,
+        "who": "Mozsár Péter",
+        "num": 25,
+        "score": [
+          10,
+          2
+        ],
+        "a": [
+          "Jákim Tibor"
+        ]
+      },
+      {
+        "per": "3",
+        "t": "48:34",
+        "kind": "gol",
+        "us": true,
+        "who": "Schmidt Zsolt",
+        "num": 91,
+        "score": [
+          11,
+          2
+        ],
+        "a": [
+          "Varga Attila"
+        ]
+      },
+      {
+        "per": "3",
+        "t": "53:19",
+        "kind": "kiall",
+        "us": false,
+        "who": "Reisz Péter",
+        "num": 30,
+        "min": 2,
+        "cause": "gáncsolás"
+      },
+      {
+        "per": "3",
+        "t": "53:42",
+        "kind": "gol",
+        "us": true,
+        "who": "Kovács Péter",
+        "num": 31,
+        "score": [
+          12,
+          2
+        ],
+        "a": [
+          "Maszat"
+        ],
+        "adv": "+1"
+      },
+      {
+        "per": "3",
+        "t": "56:45",
+        "kind": "gol",
+        "us": true,
+        "who": "Tobik János",
+        "num": 5,
+        "score": [
+          13,
+          2
+        ],
+        "a": [
+          "Hadnagy Csongor",
+          "Nagy Dorina"
+        ]
       }
     ]
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-11-29T14:00:45.335Z";
+window.LEAGUES_FRISSITVE = "2026-11-30T02:33:19.808Z";
