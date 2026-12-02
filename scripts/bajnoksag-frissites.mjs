@@ -23,7 +23,7 @@
 //   CSAPAT       – csak teszteléshez: más csapat nevével egy korábbi szezon
 //                  adatain is ki lehet próbálni a scriptet.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { loadTeams, nameTokens, playersOf } from "./keret.mjs";
@@ -828,6 +828,12 @@ async function main() {
         "mezőjüket, vagy vedd fel őket): " +
         [...ctx.unmatched].join("; ")
     );
+  }
+  // GitHub Actions alatt a listát a workflow is megkapja (üresen is): ebből
+  // nyílik, frissül vagy záródik le a „hiányzó játékos” issue, így e-mail
+  // is jön róla, nem csak a futás naplójában látszik.
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `hianyzo=${[...ctx.unmatched].join("; ")}\n`, "utf8");
   }
 
   // A frissítés időpontja mindig változik, ezért a „történt-e változás”

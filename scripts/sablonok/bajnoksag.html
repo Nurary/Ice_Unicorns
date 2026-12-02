@@ -44,31 +44,18 @@
 <body>
   <div id="app-header"></div>
 
-  <main data-tabs="{{key}}">
-    <section class="page-hero">
+  <main>
+    <section class="page-hero page-hero-compact">
       <div class="container">
         <span class="kicker">{{label}}</span>
-
-        <div data-panel="bajnoksag">
-          <h1>Bajnokság, ahol <span class="grad">{{h1}}</span></h1>
-          <p>{{lead}}</p>
-          <div class="season-bar" data-season-bar hidden></div>
-        </div>
-        <div data-panel="csapat" hidden>
-          <h1>Az {{label}} <span class="grad">MÉNES</span> a jégen</h1>
-          <p>Így állunk fel a pályán! Kattints bármelyik játékosra – előugrik a kártyája
-            a posztjával, adataival és a szezonbeli statisztikáival. ✨</p>
-        </div>
-
-        <div class="tab-switch" role="tablist" aria-label="{{label}} nézetek">
-          <button type="button" class="tab-btn" role="tab" data-tab="bajnoksag" aria-selected="true">🏆 Bajnokság</button>
-          <button type="button" class="tab-btn" role="tab" data-tab="csapat" aria-selected="false">🦄 Csapat</button>
-        </div>
+        <h1>Bajnokság, ahol <span class="grad">{{h1}}</span></h1>
+        <p>{{lead}}</p>
+        <div class="season-bar" data-season-bar hidden></div>
       </div>
     </section>
 
-    <div data-panel="bajnoksag" data-league="{{key}}">
-      <section class="section page-section">
+    <div data-league="{{key}}">
+      <section class="section page-section page-section-snug">
         <div class="container">
           <div class="next-match" data-next-match></div>
           <div class="po-status" data-po-status hidden></div>
@@ -76,16 +63,18 @@
         </div>
       </section>
 
-      <section class="section section-alt">
+      <section class="section section-alt section-tabs">
         <div class="container">
-          <!-- Al-fülek: egyszerre egy szakasz látszik. A [data-lg-panel] szándékosan
-               nem [data-panel], mert azt a fenti Bajnokság/Csapat váltó kezeli. -->
+          <!-- Fülsor: egyszerre egy szakasz látszik, görgetéskor fent marad. A
+               választott fül a címsorba kerül (#tabella, #keret …), így
+               megosztható – a bajnoksag.js végén lévő kód kezeli. -->
           <div class="lg-tabs" role="tablist" aria-label="{{label}} bajnokság">
             <button type="button" class="lg-tab" role="tab" id="lg-tab-menetrend" aria-controls="lg-panel-menetrend" data-lg-tab="menetrend" aria-selected="true">Menetrend</button>
             <button type="button" class="lg-tab" role="tab" id="lg-tab-tabella" aria-controls="lg-panel-tabella" data-lg-tab="tabella" aria-selected="false" tabindex="-1">Tabella</button>
-            <button type="button" class="lg-tab" role="tab" id="lg-tab-pontverseny" aria-controls="lg-panel-pontverseny" data-lg-tab="pontverseny" aria-selected="false" tabindex="-1">Pontverseny</button>
+            <button type="button" class="lg-tab" role="tab" id="lg-tab-statisztika" aria-controls="lg-panel-statisztika" data-lg-tab="statisztika" aria-selected="false" tabindex="-1">Statisztika</button>
             <button type="button" class="lg-tab" role="tab" id="lg-tab-rajatszas" aria-controls="lg-panel-rajatszas" data-lg-tab="rajatszas" aria-selected="false" tabindex="-1" hidden>Rájátszás</button>
             <button type="button" class="lg-tab" role="tab" id="lg-tab-fordulok" aria-controls="lg-panel-fordulok" data-lg-tab="fordulok" aria-selected="false" tabindex="-1">Fordulók</button>
+            <button type="button" class="lg-tab" role="tab" id="lg-tab-keret" aria-controls="lg-panel-keret" data-lg-tab="keret" aria-selected="false" tabindex="-1">Keret</button>
           </div>
 
           <div class="lg-panel league-block" role="tabpanel" id="lg-panel-menetrend" aria-labelledby="lg-tab-menetrend" data-lg-panel="menetrend">
@@ -93,7 +82,7 @@
             <span class="league-season" data-season>{{label}}</span>
             <div data-matches></div>
             <div class="cal-links" data-current-only>
-              <span class="cal-title">📅 Tedd be a naptáradba – az időpont-változások is maguktól frissülnek:</span>
+              <span class="cal-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Tedd be a naptáradba – az időpont-változások is maguktól frissülnek:</span>
               <a class="cal-link" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Ficeunicorns.hu%2Fnaptar%2F{{key}}.ics" target="_blank" rel="noopener" data-umami-event="naptar-google" data-umami-event-liga="{{key}}">Google Naptár</a>
               <a class="cal-link" href="webcal://iceunicorns.hu/naptar/{{key}}.ics" data-umami-event="naptar-apple" data-umami-event-liga="{{key}}">Apple / Outlook</a>
               <a class="cal-link" href="naptar/{{key}}.ics" download data-umami-event="naptar-ics" data-umami-event-liga="{{key}}">.ics fájl</a>
@@ -106,18 +95,23 @@
             <div data-standings></div>
           </div>
 
-          <div class="lg-panel" role="tabpanel" id="lg-panel-pontverseny" aria-labelledby="lg-tab-pontverseny" data-lg-panel="pontverseny" hidden>
-            <div class="league-grid lg-two">
-              <div class="league-block">
-                <h2>Házi pontvadászat</h2>
-                <span class="league-season">{{hazi}}</span>
-                <div data-scorers></div>
-              </div>
-              <div class="league-block">
-                <h2>Bajnoki pontverseny</h2>
-                <span class="league-season">A csoport legjobbjai</span>
-                <div data-league-scorers></div>
-              </div>
+          <!-- Statisztika: a csapat szezonmutatói, a teljes (rendezhető)
+               játékostáblázat és a csoport pontversenye – mind a bajnoksag.js tölti ki -->
+          <div class="lg-panel lg-stack" role="tabpanel" id="lg-panel-statisztika" aria-labelledby="lg-tab-statisztika" data-lg-panel="statisztika" hidden>
+            <div class="league-block">
+              <h2>Csapatstatisztika</h2>
+              <span class="league-season">Az {{label}} szezon számokban</span>
+              <div data-team-stats></div>
+            </div>
+            <div class="league-block">
+              <h2>Játékosaink</h2>
+              <span class="league-season">{{hazi}}</span>
+              <div data-player-stats></div>
+            </div>
+            <div class="league-block">
+              <h2>Bajnoki pontverseny</h2>
+              <span class="league-season">A csoport legjobbjai</span>
+              <div data-league-scorers></div>
             </div>
           </div>
 
@@ -132,13 +126,12 @@
             <span class="league-season">A riválisok meccsei is</span>
             <div data-group-results></div>
           </div>
-        </div>
-      </section>
-    </div>
 
-    <div data-panel="csapat" hidden>
-      <section class="section section-alt page-section">
-        <div class="container">
+          <div class="lg-panel lg-wide" role="tabpanel" id="lg-panel-keret" aria-labelledby="lg-tab-keret" data-lg-panel="keret" hidden>
+            <div class="league-block lg-keret-head">
+              <h2>Az {{label}} keret</h2>
+              <span class="league-season">Így állunk fel a pályán. Kattints bármelyik játékosra: előugrik a kártyája a posztjával és a szezonbeli statisztikáival.</span>
+            </div>
           <div class="rink-wrap">
             <div class="rink-stage">
               <div class="rink">
@@ -156,6 +149,7 @@
                 <div class="bench" id="bench"></div>
               </aside>
             </div>
+          </div>
           </div>
         </div>
       </section>

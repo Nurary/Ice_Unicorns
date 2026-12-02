@@ -32,27 +32,51 @@
       ? `<a class="sponsor" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.name)}" data-umami-event="tamogato-kattintas" data-umami-event-nev="${esc(t.name)}">${inner}</a>`
       : `<span class="sponsor" title="${esc(t.name)}">${inner}</span>`;
   };
+  // A főmenü. Egy pont lehet sima link, vagy `items`-szel lenyíló csoport
+  // (asztalon kattintásra/egérrel nyílik, a telefonos menüben mindig nyitva
+  // van). Új bajnokságot a „Bajnokság” csoportba vegyél fel.
   const NAV = [
     { href: "index.html", label: "Kezdőlap" },
     { href: "rolunk.html", label: "Rólunk" },
-    { href: "munkank.html", label: "Munkánk" },
+    {
+      label: "Bajnokság",
+      items: [
+        { href: "ob4c.html", label: "OB4C" },
+        { href: "ob4d.html", label: "OB4D" },
+      ],
+    },
     { href: "galeria.html", label: "Galéria" },
-    { href: "ob4c.html", label: "OB4C" },
-    { href: "ob4d.html", label: "OB4D" },
-    { href: "jatek.html", label: "Játék" },
     { href: "tamogatas.html", label: "Támogatás" },
     { href: "kapcsolat.html", label: "Kapcsolat", cta: true },
+  ];
+  // A láblécben minden oldal elérhető – az is, ami a főmenüből kimaradt
+  const FOOTER_NAV = [
+    { href: "rolunk.html", label: "Rólunk" },
+    { href: "ob4c.html", label: "OB4C" },
+    { href: "ob4d.html", label: "OB4D" },
+    { href: "galeria.html", label: "Galéria" },
+    { href: "jatek.html", label: "Játék" },
+    { href: "tamogatas.html", label: "Támogatás" },
+    { href: "kapcsolat.html", label: "Kapcsolat" },
   ];
 
   // Current page filename (default to index.html)
   let current = location.pathname.split("/").pop();
   if (!current) current = "index.html";
 
-  const links = NAV.map((n) => {
+  const navLink = (n) => {
     const cls = [n.cta ? "nav-cta" : "", n.href === current ? "active" : ""]
       .filter(Boolean)
       .join(" ");
     return `<a href="${n.href}"${cls ? ` class="${cls}"` : ""}>${n.label}</a>`;
+  };
+  const links = NAV.map((n) => {
+    if (!n.items) return navLink(n);
+    const on = n.items.some((i) => i.href === current);
+    return `<div class="nav-group${on ? " active" : ""}">
+          <button type="button" class="nav-drop" aria-expanded="false" aria-haspopup="true">${n.label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav-menu">${n.items.map(navLink).join("")}</div>
+        </div>`;
   }).join("\n        ");
 
   const headerHTML = `
@@ -89,6 +113,7 @@
           <span class="brand-text">Ice <strong>Unicorns</strong></span>
         </a>
         <p class="footer-tag">Jégkorong szeretet Székesfehérváron</p>
+        <nav class="footer-nav" aria-label="Lábléc">${FOOTER_NAV.map((n) => `<a href="${n.href}">${n.label}</a>`).join("")}</nav>
         ${TAMOGATOK.length ? `<div class="footer-sponsors"><span>Támogatóink</span><div class="sponsor-row">${TAMOGATOK.map(sponsorHTML).join("")}</div></div>` : ""}
         <div class="footer-social">
           <a href="https://facebook.com/iceunicorns" target="_blank" rel="noopener" class="social-btn" aria-label="Ice Unicorns a Facebookon" data-umami-event="facebook">
@@ -174,6 +199,29 @@
     });
   }
 
+  // Lenyíló menücsoport (Bajnokság): kattintásra nyit/zár, kívülre kattintva
+  // vagy Esc-re bezárul. (Egérrel a CSS :hover is kinyitja.)
+  document.querySelectorAll(".nav-group").forEach((group) => {
+    const btn = group.querySelector(".nav-drop");
+    const set = (open) => {
+      group.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      set(!group.classList.contains("open"));
+    });
+    document.addEventListener("click", (e) => {
+      if (!group.contains(e.target)) set(false);
+    });
+    group.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        set(false);
+        btn.focus();
+      }
+    });
+  });
+
   // Reveal on scroll
   const revealTargets = document.querySelectorAll(
     ".section-head, .card, .work-item, .g-item, .player, .cta-banner, .next-match, .league-block, .contact-info, .contact-form, .about-lead, .page-hero"
@@ -196,54 +244,8 @@
     revealTargets.forEach((el) => el.classList.add("in"));
   }
 
-  // ---- Al-fülek (Bajnokság / Csapat) ----
-  // Egy [data-tabs] konténeren belül a [data-tab] gombok kapcsolgatják az azonos
-  // nevű [data-panel] blokkokat. Egy névhez több panel is tartozhat (pl. hero + tartalom).
-  const tabsRoot = document.querySelector("[data-tabs]");
-  if (tabsRoot) {
-    const buttons = Array.from(tabsRoot.querySelectorAll("[data-tab]"));
-    const panels = Array.from(tabsRoot.querySelectorAll("[data-panel]"));
-    const names = buttons.map((b) => b.dataset.tab);
-
-    const activate = (name, updateHash) => {
-      if (!names.includes(name)) name = names[0];
-      buttons.forEach((b) => {
-        const on = b.dataset.tab === name;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", String(on));
-        b.tabIndex = on ? 0 : -1;
-      });
-      panels.forEach((p) => {
-        const on = p.dataset.panel === name;
-        p.hidden = !on;
-        p.setAttribute("aria-hidden", String(!on));
-      });
-      // Mélylinkelhető (#csapat / #bajnoksag) – görgetés nélkül
-      if (updateHash && history.replaceState) {
-        history.replaceState(null, "", "#" + name);
-      }
-    };
-
-    buttons.forEach((b) => {
-      b.addEventListener("click", () => activate(b.dataset.tab, true));
-    });
-
-    // Nyilakkal is lehet váltani a füleken
-    tabsRoot.addEventListener("keydown", (e) => {
-      if (!buttons.includes(e.target)) return;
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      e.preventDefault();
-      const step = e.key === "ArrowRight" ? 1 : -1;
-      const next = buttons[(buttons.indexOf(e.target) + step + buttons.length) % buttons.length];
-      activate(next.dataset.tab, true);
-      next.focus();
-    });
-
-    activate(location.hash.replace("#", ""), false);
-    window.addEventListener("hashchange", () =>
-      activate(location.hash.replace("#", ""), false)
-    );
-  }
+  // (A bajnoksági oldalak fülsorát – Menetrend / Tabella / … / Keret – a
+  // bajnoksag.js kezeli, a megosztható #fül és #meccs-… linkekkel együtt.)
 
   // ---- Kapcsolatűrlap ----
   // Web3Forms-kulccsal az üzenet közvetlenül az info@iceunicorns.hu-ra megy;

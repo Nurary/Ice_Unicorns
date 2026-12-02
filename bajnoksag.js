@@ -245,7 +245,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
       }
       host.classList.add("is-empty");
       host.appendChild(
-        empty(`Az ${label} következő fordulójának időpontja hamarosan kiderül. 🗓️`)
+        empty(`Az ${label} következő fordulójának időpontja hamarosan kiderül.`)
       );
       return;
     }
@@ -293,7 +293,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
         <h2 class="nm-board">
           <span class="gm-team">${boardTeam("assets/logo/logo.jpg", "Ice Unicorns", u.home ? "hazai" : "vendég")}</span>
           <span class="nm-center"><span class="nm-vs">VS</span></span>
-          <span class="gm-team">${boardTeam(u.logo, u.opponent, u.home ? "vendég" : "hazai")}</span>
+          <span class="gm-team" role="button" tabindex="0" data-opp="${escHtml(u.opponent)}" data-opp-league="${upcoming.key}" title="${escHtml(u.opponent)} – egymás elleni mérleg">${boardTeam(u.logo, u.opponent, u.home ? "vendég" : "hazai")}</span>
         </h2>
         <div class="nm-count" data-countdown="${target}" role="timer" aria-label="Visszaszámlálás a meccsig">
           <div><strong data-cd="d">–</strong><span>nap</span></div>
@@ -383,61 +383,128 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     loadArchives().then((old) => draw(old.reduce((all, l) => all.concat(h2hGames(l, opponent)), current)));
   }
 
-  // ---- Legutóbbi eredmény (kezdőlap) ----
-  // A legfrissebb lejátszott meccsünk – bármelyik bajnokságból. Kattintásra
-  // ugyanaz a jegyzőkönyv nyílik meg, mint a bajnoksági oldalakon. Ha még
-  // nincs lejátszott meccs, a szakasz eltűnik.
-  function renderLast(host, key) {
-    const last = matchesOf(key)
-      .filter((x) => played(x.m))
-      .sort((a, b) => matchStart(b.m) - matchStart(a.m))[0];
-    if (!last) {
+  // ---- Csapatkártyák (kezdőlap) ----
+  // Bajnokságonként egy kártya: helyezés és mérleg a tabellából, a szomszédos
+  // tabellasorok, a legutóbbi eredmény (kattintásra jegyzőkönyv), a következő
+  // meccs és a három legjobb pontszerző. Minden rész a bajnoksági oldal
+  // megfelelő fülére visz, így innen egy kattintás bármelyik részlet.
+  function renderTeamCards(host) {
+    const keys = Object.keys(LEAGUES).sort((a, b) =>
+      String(LEAGUES[a].label).localeCompare(String(LEAGUES[b].label), "hu")
+    );
+    if (!keys.length) {
       (host.closest("section") || host).remove();
       return;
     }
-    const m = last.m;
-    const o = outcome(m);
-    host.classList.add("lm-" + o.key);
-    host.innerHTML = `
-      <div class="lm-top">
-        <span class="kicker">Legutóbbi eredmény <span class="nm-league">${last.label}</span></span>
-        <span class="lm-date">${[fmtWeekday(m.date), fmtDate(m.date)].join(" · ")}${m.stage ? " · " + escHtml(m.stage) : ""}</span>
-      </div>
-      <div class="lm-board">
-        <span class="lm-team">${teamLogo("assets/logo/logo.jpg", "lm-logo")}<span>Ice Unicorns</span></span>
-        <span class="lm-score"><b>${m.us}</b><i>–</i><b>${m.them}</b>${m.ot ? '<small>h.u.</small>' : ""}</span>
-        <span class="lm-team is-them">${teamLogo(m.logo, "lm-logo")}<span>${escHtml(m.opponent)}</span></span>
-      </div>
-      <div class="lm-side">
-        <span class="result-pill ${o.key}">${RESULT_WORD[o.key]}</span>
-        <button type="button" class="btn btn-ghost lm-open">Jegyzőkönyv</button>
-      </div>`;
-    host.querySelector(".lm-open").addEventListener("click", () => openGameModal(last.key, m));
-  }
 
-  // ---- Szezonszámok a kezdőlap hero-jában ----
-  // A lejátszott meccseinkből számoljuk (mindkét bajnokság együtt). Amíg a
-  // szezonban nincs lejátszott meccs, a HTML-ben lévő játékos számok
-  // (100% szenvedély stb.) maradnak.
-  function renderHeroStats(host) {
-    const done = matchesOf(MIND).filter((x) => played(x.m)).map((x) => x.m);
-    if (!done.length) return;
-    const goals = done.reduce((s, m) => s + m.us, 0);
-    const wins = done.filter((m) => m.us > m.them).length;
-    const keys = Object.keys(LEAGUES);
-    const season = keys.map((k) => LEAGUES[k].season).filter(Boolean).sort().pop() || "";
-    const labels = keys.map((k) => LEAGUES[k].label).filter(Boolean).sort().join(" + ");
-    const tiles = [
-      { v: done.length, l: "Lejátszott meccs" },
-      { v: goals, l: "Lőtt gól" },
-      { v: wins, l: "Győzelem" },
-    ];
-    host.innerHTML = tiles
-      .map((t) => `<div><strong>${t.v}</strong><span>${t.l}</span></div>`)
-      .join("");
-    if (season || labels) {
-      host.insertAdjacentHTML("beforeend", `<p class="hero-stats-note">${[season && season + " szezon", labels].filter(Boolean).join(" · ")}</p>`);
-    }
+    keys.forEach((key) => {
+      const league = LEAGUES[key];
+      const page = key + ".html";
+
+      // A saját csoportunk tabellája és benne a mi sorunk
+      let rows = null;
+      let idx = -1;
+      let groupName = "";
+      for (const g of league.groups || []) {
+        const sorted = (g.standings || []).slice().sort(standingsSort);
+        const i = sorted.findIndex((r) => r.us || r.team === US);
+        if (i >= 0) {
+          rows = sorted;
+          idx = i;
+          groupName = g.name || "";
+          break;
+        }
+      }
+      const r = rows ? rows[idx] : null;
+
+      const ms = league.matches || [];
+      const last = ms.filter(played).sort((a, b) => matchStart(b) - matchStart(a))[0];
+      const next = ms.filter((m) => !played(m)).sort((a, b) => parseDate(a.date) - parseDate(b.date))[0];
+
+      const komoly = typeof TEAMS !== "undefined" && TEAMS[key] && TEAMS[key].komoly;
+      const top = (scorerRows(key) || []).filter((x) => Number(x.st.P) > 0).slice(0, 3);
+
+      const nums = r
+        ? `<div class="tc-nums">
+            <div><strong>${r.gp || 0}</strong><span>meccs</span></div>
+            <div><strong>${(r.w || 0) + otWins(r)}–${(r.v || 0) + otLosses(r)}</strong><span>győzelem–vereség</span></div>
+            <div><strong>${r.pts ?? 0}</strong><span>pont</span></div>
+            <div><strong>${r.gf || 0}–${r.ga || 0}</strong><span>gólarány</span></div>
+          </div>`
+        : "";
+
+      // Mini tabella: mi és a két szomszédunk (a szélén a három legközelebbi)
+      let mini = "";
+      if (rows && rows.some((x) => (x.gp || 0) > 0)) {
+        const from = Math.max(0, Math.min(idx - 1, rows.length - 3));
+        mini = `<table class="standings tc-mini">
+            <thead><tr><th class="c-pos">#</th><th class="c-team">Csapat</th><th title="Lejátszott meccs">M</th><th class="c-pts" title="Pont">P</th></tr></thead>
+            <tbody>${rows
+              .slice(from, from + 3)
+              .map(
+                (x, i) => `<tr${x === r ? ' class="us"' : ""}>
+                  <td class="c-pos">${from + i + 1}</td>
+                  <td class="c-team"><span class="match-opp">${teamLogo(x.logo)}${x === r ? escHtml(x.team) : teamBtn(x.team, key)}</span></td>
+                  <td>${x.gp || 0}</td>
+                  <td class="c-pts">${x.pts ?? 0}</td>
+                </tr>`
+              )
+              .join("")}</tbody>
+          </table>`;
+      }
+
+      const where = (m) => (m.home ? "hazai" : "idegenben");
+      const lastRow = last
+        ? `<button type="button" class="tc-row" data-tc-last aria-label="Jegyzőkönyv: Ice Unicorns – ${escHtml(last.opponent)}">
+            <span class="tc-k">Legutóbbi</span>
+            <span class="tc-v"><b class="match-opp">${teamLogo(last.logo)}${escHtml(last.opponent)}</b><small>${fmtDate(last.date)} · ${where(last)}</small></span>
+            <span class="tc-end">${last.us}–${last.them}<span class="result-pill ${outcome(last).key}">${RESULT_WORD[outcome(last).key]}</span></span>
+          </button>`
+        : "";
+      const nextRow = next
+        ? `<a class="tc-row" href="${page}#menetrend">
+            <span class="tc-k">Következő</span>
+            <span class="tc-v"><b class="match-opp">${teamLogo(next.logo)}${escHtml(next.opponent)}</b><small>${[fmtWeekday(next.date) + " · " + fmtDate(next.date), next.time, where(next)].filter(Boolean).join(" · ")}</small></span>
+            <span class="tc-end tc-go" aria-hidden="true">→</span>
+          </a>`
+        : "";
+
+      const scorers = top.length
+        ? `<div class="tc-scorers">
+            <span class="tc-k">Legjobb pontszerzők</span>
+            <ol>${top
+              .map(
+                (x) =>
+                  `<li>${escHtml(komoly && x.p.name ? x.p.name : x.p.nick)}<span>${x.st.G} G · ${x.st.A} A · <b>${x.st.P} p</b></span></li>`
+              )
+              .join("")}</ol>
+          </div>`
+        : "";
+
+      const card = document.createElement("article");
+      card.className = "tc";
+      card.innerHTML = `
+        <header class="tc-head">
+          <div class="tc-title">
+            <h3><a href="${page}">${escHtml(league.label)}</a></h3>
+            <span>${escHtml([groupName, league.season && league.season + " szezon"].filter(Boolean).join(" · "))}</span>
+          </div>
+          ${r && (r.gp || 0) > 0 ? `<a class="tc-pos" href="${page}#tabella" title="Tabella"><strong>${idx + 1}.</strong><span>hely</span></a>` : ""}
+        </header>
+        ${nums}
+        ${mini}
+        <div class="tc-rows">${lastRow}${nextRow}</div>
+        ${scorers}
+        <footer class="tc-links">
+          <a class="is-main" href="${page}#menetrend">Menetrend</a>
+          <a href="${page}#tabella">Tabella</a>
+          <a href="${page}#statisztika">Statisztika</a>
+          <a href="${page}#keret">Keret</a>
+        </footer>`;
+      const lastBtn = card.querySelector("[data-tc-last]");
+      if (lastBtn) lastBtn.addEventListener("click", () => openGameModal(key, last));
+      host.appendChild(card);
+    });
   }
 
   // ---- Élő visszaszámláló ----
@@ -479,6 +546,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
   gmOverlay.innerHTML = `
     <div class="gm-card" role="dialog" aria-modal="true">
       <button class="gm-close" type="button" aria-label="Bezárás">×</button>
+      <button class="gm-share" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><span>Megosztás</span></button>
       <div class="gm-head">
         <span class="gm-date"></span>
         <span class="gm-venue"></span>
@@ -502,16 +570,81 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
   const gmBody = gmOverlay.querySelector(".gm-body");
   const gmPers = gmOverlay.querySelector(".gm-periods");
 
-  function closeGameModal() {
-    gmOverlay.classList.remove("open");
-    document.body.style.overflow = "";
+  // ---- Megosztható meccslink + Vissza gomb ----
+  // Amíg egy jegyzőkönyv nyitva van, a címsorban #meccs-<MJSZ azonosító> áll:
+  // ezt a linket megnyitva ugyanez a jegyzőkönyv ugrik fel. A megnyitás saját
+  // előzmény-bejegyzést kap (pushState), ezért a böngésző / telefon Vissza
+  // gombja a jegyzőkönyvet zárja be, nem az oldalról visz el. Ha valaki
+  // egyenesen meccslinkről érkezett (nincs mit „visszalépni”), bezáráskor a
+  // cím az épp nézett fülre áll vissza (currentTab – a fülsor kódja tartja
+  // karban).
+  const gmShare = gmOverlay.querySelector(".gm-share");
+  const gmShareLabel = gmShare.querySelector("span");
+  let gmShareData = null;
+  let currentTab = "";
+  const setHash = (hash) => {
+    if (!history.replaceState) return;
+    history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+  };
+  gmShare.addEventListener("click", () => {
+    if (!gmShareData) return;
+    if (navigator.share) {
+      navigator.share(gmShareData).catch(() => {});
+      return;
+    }
+    // is-done: telefonon (ahol a gomb csak ikon) erre az időre a felirat is látszik
+    const kesz = () => {
+      gmShareLabel.textContent = "Link másolva ✓";
+      gmShare.classList.add("is-done");
+      setTimeout(() => {
+        gmShareLabel.textContent = "Megosztás";
+        gmShare.classList.remove("is-done");
+      }, 2200);
+    };
+    const kezzel = () => window.prompt("A meccs linkje:", gmShareData.url);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(gmShareData.url).then(kesz, kezzel);
+    } else kezzel();
+  });
+
+  // A címsorban lévő #meccs-… alapján megnyitja a jegyzőkönyvet (ha van ilyen)
+  function openGameFromHash() {
+    const hit = /^#meccs-(\d+)$/.exec(location.hash);
+    if (!hit) return false;
+    for (const key of Object.keys(LEAGUES)) {
+      const m = (LEAGUES[key].matches || []).find((x) => String(x.id) === hit[1]);
+      if (m) {
+        openGameModal(key, m, { fromHash: true });
+        return true;
+      }
+    }
+    return false;
   }
-  gmOverlay.querySelector(".gm-close").addEventListener("click", closeGameModal);
+
+  // fromPop: a Vissza gomb váltotta ki – a címsor ilyenkor már a helyén van
+  function closeGameModal(fromPop) {
+    if (!gmOverlay.classList.contains("open")) return;
+    gmOverlay.classList.remove("open");
+    gmShare.classList.remove("is-done");
+    document.body.style.overflow = "";
+    if (fromPop === true) return;
+    if (history.state && history.state.iuGame) history.back();
+    else if (/^#meccs-/.test(location.hash)) setHash(currentTab);
+  }
+  gmOverlay.querySelector(".gm-close").addEventListener("click", () => closeGameModal());
   gmOverlay.addEventListener("click", (e) => {
     if (e.target === gmOverlay) closeGameModal();
   });
+  // Vissza / Előre: a címsor dönti el, van-e nyitott jegyzőkönyv
+  window.addEventListener("popstate", () => {
+    if (!openGameFromHash()) closeGameModal(true);
+    if (!openOppFromHash()) closeOpp(true);
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeGameModal();
+    if (e.key === "Escape") {
+      closeGameModal();
+      closeOpp();
+    }
   });
 
   // Egy gól-/védésvideó gombja egy jegyzőkönyv-sorban
@@ -539,7 +672,8 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
   const perLabel = (p) => (p === "OT" ? "Hosszabbítás" : p === "SO" ? "Szétlövés" : p + ". harmad");
 
   // A team.js keretéből a játékos saját fotója (ha van) – a sorok
-  // korongjaihoz. Ha nincs, az MJSZ-es profilképét használjuk.
+  // korongjaihoz. Ha nincs, a mezszáma látszik: az MJSZ-es profilképeket
+  // (a jegyzőkönyv `pic` mezője) szándékosan nem használjuk.
   const rosterPhoto = (() => {
     const map = {};
     if (typeof TEAMS !== "undefined") {
@@ -749,7 +883,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
 
   // Egy játékos korongja a sorok nézetben
   function gmPuck(p, line) {
-    const photo = rosterPhoto(p.nick) || p.pic;
+    const photo = rosterPhoto(p.nick);
     const face = photo
       ? `<img src="${esc(photo)}" alt="" loading="lazy" onerror="this.remove()"><span class="gm-pk-num">${p.num}</span>`
       : `<span class="gm-pk-only">${p.num}</span>`;
@@ -909,7 +1043,9 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     e.preventDefault();
   });
 
-  function openGameModal(leagueKey, m) {
+  // opts.fromHash: a címsor (#meccs-…) alapján nyílik – az előzményekhez nem nyúlunk
+  function openGameModal(leagueKey, m, opts) {
+    closeOpp(true); // egyszerre egy felugró ablak – az előzményekhez nem nyúl
     const record =
       typeof GAME_STATS !== "undefined"
         ? GAME_STATS.find((g) => g.league === leagueKey && g.date === m.date && g.opponent === m.opponent)
@@ -920,6 +1056,12 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     gmVenue.textContent = m.venue || "";
     gmUs.innerHTML = boardTeam("assets/logo/logo.jpg", "Ice Unicorns", m.home ? "hazai" : "vendég");
     gmThem.innerHTML = boardTeam(m.logo, m.opponent, m.home ? "vendég" : "hazai");
+    // az ellenfél neve / logója az ellenfél-lapot nyitja
+    gmThem.dataset.opp = m.opponent;
+    gmThem.dataset.oppLeague = leagueKey;
+    gmThem.tabIndex = 0;
+    gmThem.setAttribute("role", "button");
+    gmThem.title = m.opponent + " – egymás elleni mérleg";
     if (played(m)) {
       const o = outcome(m);
       gmScore.innerHTML = `<b>${m.us}</b><i>–</i><b>${m.them}</b>`;
@@ -960,18 +1102,288 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     gmBody.innerHTML =
       html ||
       (played(m)
-        ? `<p class="gm-empty">A jegyzőkönyv ehhez a meccshez még nem érkezett meg. 📋</p>`
-        : `<p class="gm-empty">A meccs után itt lesz a jegyzőkönyv: eredmény, gólok és felállás. 🏒</p>`);
+        ? `<p class="gm-empty">A jegyzőkönyv ehhez a meccshez még nem érkezett meg.</p>`
+        : `<p class="gm-empty">A meccs után itt lesz a jegyzőkönyv: eredmény, gólok és felállás.</p>`);
+
+    // Megosztás: mindig a bajnoksági oldalra mutat, a kezdőlapról nyitva is
+    if (m.id != null) {
+      gmShareData = {
+        title:
+          "Ice Unicorns – " + m.opponent + (played(m) ? " " + m.us + "–" + m.them : "") +
+          " (" + (LEAGUES[leagueKey] ? LEAGUES[leagueKey].label : "") + ", " + fmtDate(m.date) + ")",
+        url: new URL(leagueKey + ".html#meccs-" + m.id, location.href).href,
+      };
+      gmShareLabel.textContent = "Megosztás";
+      gmShare.hidden = false;
+      if (!(opts && opts.fromHash) && location.hash !== "#meccs-" + m.id) {
+        if (history.pushState) history.pushState({ iuGame: true }, "", "#meccs-" + m.id);
+        else setHash("meccs-" + m.id);
+      }
+    } else {
+      gmShareData = null;
+      gmShare.hidden = true;
+    }
 
     gmOverlay.classList.add("open");
     gmOverlay.querySelector(".gm-card").scrollTop = 0;
     document.body.style.overflow = "hidden";
   }
 
+  // ---- Ellenfél-lap ----
+  // Bármelyik csapat nevére kattintva (tabella, fordulók, következő meccs,
+  // jegyzőkönyv fejléce, kezdőlapi mini tabella) felugrik egy lap: az
+  // egymás elleni mérleg (az archivált szezonokkal együtt), a meccseink
+  // ellenük – a lejátszottak a jegyzőkönyvre nyílnak –, a csapat helyezése és
+  // formája, valamint a legutóbbi meccseik. Saját címe van (#ellenfel-<név>),
+  // a Vissza gomb pedig bezárja, ugyanúgy, mint a jegyzőkönyvet.
+  const slugOf = (name) =>
+    String(name)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  const pageLeagueKey = () => {
+    const el = document.querySelector("[data-league]:not([data-league='mind'])");
+    return el ? el.dataset.league : null;
+  };
+  // Melyik bajnokságban szerepel a csapat (előbb a megadott, aztán az oldalé)
+  function leagueKeyOfTeam(name, prefer) {
+    return [prefer, pageLeagueKey()]
+      .concat(Object.keys(LEAGUES))
+      .find((k) => k && LEAGUES[k] && (LEAGUES[k].teams || {})[name]);
+  }
+  // Kattintható csapatnév – a saját nevünk sima szöveg marad
+  function teamBtn(name, leagueKey) {
+    if (name === US) return escHtml(name);
+    return (
+      `<button type="button" class="team-link" data-opp="${escHtml(name)}"` +
+      (leagueKey ? ` data-opp-league="${leagueKey}"` : "") +
+      ` title="${escHtml(name)} – egymás elleni mérleg">${escHtml(name)}</button>`
+    );
+  }
+
+  const opOverlay = document.createElement("div");
+  opOverlay.className = "gm-overlay op-overlay";
+  opOverlay.innerHTML = `
+    <div class="gm-card" role="dialog" aria-modal="true" aria-label="Ellenfél">
+      <button class="gm-close" type="button" aria-label="Bezárás">×</button>
+      <div class="gm-head op-head"></div>
+      <div class="gm-body"></div>
+    </div>`;
+  document.body.appendChild(opOverlay);
+  const opHead = opOverlay.querySelector(".op-head");
+  const opBody = opOverlay.querySelector(".gm-body");
+
+  // fromPop: a Vissza gomb váltotta ki, vagy csak a felületet kell elrejteni
+  function closeOpp(fromPop) {
+    if (!opOverlay.classList.contains("open")) return;
+    opOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    if (fromPop === true) return;
+    if (history.state && history.state.iuOpp) history.back();
+    else if (/^#ellenfel-/.test(location.hash)) setHash(currentTab);
+  }
+  opOverlay.querySelector(".gm-close").addEventListener("click", () => closeOpp());
+  opOverlay.addEventListener("click", (e) => {
+    if (e.target === opOverlay) closeOpp();
+  });
+
+  function openOppFromHash() {
+    const hit = /^#ellenfel-([a-z0-9-]+)$/.exec(location.hash);
+    if (!hit) return false;
+    const keys = [pageLeagueKey()].concat(Object.keys(LEAGUES)).filter((k) => k && LEAGUES[k]);
+    for (const key of keys) {
+      const name = Object.keys(LEAGUES[key].teams || {}).find((n) => n !== US && slugOf(n) === hit[1]);
+      if (name) {
+        openOpp(key, name, { fromHash: true });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openOpp(key, name, opts) {
+    const league = LEAGUES[key];
+    if (!league || name === US) return;
+    closeGameModal(true); // egyszerre egy felugró ablak – az előzményekhez nem nyúl
+
+    const info = (league.teams || {})[name] || {};
+    const st = standingOf(league, name);
+    const hasPlayed = st && (st.row.gp || 0) > 0;
+    opHead.innerHTML = `
+      <span class="gm-team-logo" data-init="${escHtml(String(name).charAt(0))}">${teamLogo(info.logo, "gm-logo")}</span>
+      <h3 class="op-name">${escHtml(name)}</h3>
+      <p class="op-meta"><span>${escHtml(
+        [league.label, st && st.group, hasPlayed ? st.pos + ". hely" : ""].filter(Boolean).join(" · ")
+      )}</span>${formDots(formOf(league, name))}</p>`;
+
+    // A meccseink ellenük ebben a szezonban: elöl a közelgők, utána a lejátszottak
+    const byDate = (a, b) => parseDate(a.date) - parseDate(b.date);
+    const ours = (league.matches || []).filter((m) => m.opponent === name);
+    const list = ours
+      .filter((m) => !played(m))
+      .sort(byDate)
+      .concat(ours.filter(played).sort((a, b) => byDate(b, a)));
+
+    // Az ellenfél legutóbbi öt meccse a bajnokságban (bárki ellen)
+    const recent = (league.games || [])
+      .filter((g) => gamePlayed(g) && (g.home === name || g.away === name))
+      .sort((a, b) => byDate(b, a))
+      .slice(0, 5);
+
+    const r = st ? st.row : null;
+    const facts = hasPlayed
+      ? `<div class="gm-facts">
+          <span><b>${r.gp}</b> meccs</span>
+          <span><b>${(r.w || 0) + otWins(r)}</b> győzelem</span>
+          <span><b>${(r.v || 0) + otLosses(r)}</b> vereség</span>
+          <span>gólarány <b>${r.gf || 0}–${r.ga || 0}</b></span>
+          <span><b>${r.pts ?? 0}</b> pont</span>
+        </div>`
+      : `<p class="op-note">Még nem játszottak meccset ebben a szezonban.</p>`;
+
+    opBody.innerHTML = `
+      <div class="gm-section">
+        <h4>Egymás ellen</h4>
+        <div data-op-h2h></div>
+      </div>
+      <div class="gm-section">
+        <h4>Meccseink ellenük – ${escHtml(league.season || "")}</h4>
+        ${list.length ? '<ul class="match-list" data-op-matches></ul>' : '<p class="op-note">Ebben a szezonban nincs kiírt meccsünk ellenük.</p>'}
+      </div>
+      <div class="gm-section">
+        <h4>Így állnak a bajnokságban</h4>
+        ${facts}
+      </div>
+      ${recent.length ? `<div class="gm-section"><h4>Legutóbbi meccseik</h4>${recent.map((g) => groupRow(g, league)).join("")}</div>` : ""}`;
+
+    const ul = opBody.querySelector("[data-op-matches]");
+    if (ul) list.forEach((m) => ul.appendChild(matchRow(m, key)));
+
+    // Egymás elleni mérleg: az aktuális szezonból azonnal, az archivált
+    // szezonokkal kiegészítve, amint betöltődtek
+    const h2hHost = opBody.querySelector("[data-op-h2h]");
+    const drawH2h = (games, withOld) => {
+      const seen = {};
+      games = games.filter((g) => (seen[g.key] ? false : (seen[g.key] = true)));
+      if (!games.length) {
+        h2hHost.innerHTML = '<p class="op-note">Még nem játszottunk ellenük bajnoki meccset.</p>';
+        return;
+      }
+      const w = games.filter((g) => g.us > g.them).length;
+      const gf = games.reduce((sum, g) => sum + g.us, 0);
+      const ga = games.reduce((sum, g) => sum + g.them, 0);
+      h2hHost.innerHTML = `
+        <div class="op-tiles">
+          <div class="ls-tile"><strong>${games.length}</strong><span>meccs</span></div>
+          <div class="ls-tile"><strong>${w}–${games.length - w}</strong><span>győzelem–vereség</span></div>
+          <div class="ls-tile"><strong>${gf}–${ga}</strong><span>gólarány</span></div>
+        </div>${withOld ? '<p class="op-note">A korábbi szezonok meccseivel együtt.</p>' : ""}`;
+    };
+    const current = h2hGames(LEAGUES, name);
+    drawH2h(current, false);
+    loadArchives().then((old) => {
+      // közben másik lapot nyithattak – csak a még látható lapot frissítjük
+      if (!h2hHost.isConnected) return;
+      const all = old.reduce((acc, l) => acc.concat(h2hGames(l, name)), current);
+      if (all.length > current.length) drawH2h(all, true);
+    });
+
+    const slug = slugOf(name);
+    if (!(opts && opts.fromHash) && location.hash !== "#ellenfel-" + slug) {
+      if (history.pushState) history.pushState({ iuOpp: true }, "", "#ellenfel-" + slug);
+      else setHash("ellenfel-" + slug);
+    }
+    opOverlay.classList.add("open");
+    opOverlay.querySelector(".gm-card").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  }
+
+  // Bármelyik [data-opp] elem (csapatnév-gomb, az eredményjelző ellenfél-oldala)
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-opp]");
+    if (!el) return;
+    const key = leagueKeyOfTeam(el.dataset.opp, el.dataset.oppLeague);
+    if (!key) return;
+    e.preventDefault();
+    openOpp(key, el.dataset.opp);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const el = e.target.closest && e.target.closest('[data-opp][role="button"]');
+    if (!el) return;
+    e.preventDefault();
+    el.click();
+  });
+
+  // Egy csoportmeccs sora (hazai – eredmény – vendég). A csapatnevek
+  // kattinthatók: az ellenfél-lapot nyitják. A Fordulók fül és az ellenfél-lap
+  // („Legutóbbi meccseik”) is ezt használja.
+  function groupRow(g, league) {
+    const teams = league.teams || {};
+    const logoOf = (name) => teamLogo(teams[name] && teams[name].logo);
+    const mine = g.home === US || g.away === US;
+    const isDone = gamePlayed(g);
+    const homeWon = isDone && g.hs > g.as;
+    // Lejátszott meccsnél az eredmény, előtte a kezdés ideje áll
+    // ugyanott – ha még az sincs kiírva, egy halvány „vs”.
+    const middle = isDone
+      ? `${g.hs}–${g.as}${g.ot ? '<span class="match-ot">h.u.</span>' : ""}`
+      : g.time || "vs";
+    return `
+      <div class="gr-row${mine ? " is-us" : ""}${isDone ? "" : " upcoming"}">
+        <span class="gr-team gr-home${homeWon ? " won" : ""}">
+          <span class="gr-name">${teamBtn(g.home)}</span>${logoOf(g.home)}
+        </span>
+        <span class="gr-score">${middle}</span>
+        <span class="gr-team gr-away${isDone && !homeWon ? " won" : ""}">
+          ${logoOf(g.away)}<span class="gr-name">${teamBtn(g.away)}</span>
+        </span>
+      </div>`;
+  }
+
+  // Egy saját meccs sora (dátum, ellenfél, eredmény) – kattintásra a jegyzőkönyv
+  // nyílik. A Menetrend fül és az ellenfél-lap is ezt használja.
+  function matchRow(m, leagueKey) {
+    const li = document.createElement("li");
+    li.className = "match-row" + (played(m) ? "" : " upcoming");
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-label", "Jegyzőkönyv: Ice Unicorns – " + m.opponent);
+
+    // Az eredmény-címke szóval áll: a „V” betű a vasárnapot is jelölhetné
+    const right = played(m)
+      ? `<span class="match-score">${m.us}–${m.them}${
+          m.ot ? '<span class="match-ot">h.u.</span>' : ""
+        }</span>
+         <span class="result-pill ${outcome(m).key}">${RESULT_WORD[outcome(m).key]}</span>`
+      : `<span class="match-time${m.time ? "" : " is-tbd"}">${m.time || "időpont később"}</span>`;
+
+    li.innerHTML = `
+      <span class="match-date">
+        <span class="md-wd">${fmtWeekday(m.date)}</span>
+        <span class="md-d">${fmtDate(m.date)}</span>
+      </span>
+      <span class="match-teams">
+        <span class="match-opp">${teamLogo(m.logo)}${escHtml(m.opponent)}</span>
+        <span class="match-where">${m.stage ? escHtml(m.stage) + " · " : ""}${m.home ? "hazai" : "idegenben"}${!played(m) && m.venue ? " · " + escHtml(m.venue) : ""}</span>
+      </span>
+      <span class="match-right">${right}</span>`;
+    li.addEventListener("click", () => openGameModal(leagueKey, m));
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openGameModal(leagueKey, m);
+      }
+    });
+    return li;
+  }
+
   // ---- Menetrend és eredmények ----
   function renderMatches(host, league, leagueKey) {
     if (!league.matches.length) {
-      host.appendChild(empty("Amint kijön a menetrend, itt látod majd a fordulókat. 🏒"));
+      host.appendChild(empty("Amint kijön a menetrend, itt látod majd a fordulókat."));
       return;
     }
 
@@ -980,40 +1392,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     const byDate = (a, b) => parseDate(a.date) - parseDate(b.date);
     const upcoming = league.matches.filter((m) => !played(m)).sort(byDate);
     const done = league.matches.filter(played).sort((a, b) => byDate(b, a));
-    const row = (m) => {
-      const li = document.createElement("li");
-      li.className = "match-row" + (played(m) ? "" : " upcoming");
-      li.tabIndex = 0;
-      li.setAttribute("role", "button");
-      li.setAttribute("aria-label", "Jegyzőkönyv: Ice Unicorns – " + m.opponent);
-
-      // Az eredmény-címke szóval áll: a „V” betű a vasárnapot is jelölhetné
-      const right = played(m)
-        ? `<span class="match-score">${m.us}–${m.them}${
-            m.ot ? '<span class="match-ot">h.u.</span>' : ""
-          }</span>
-           <span class="result-pill ${outcome(m).key}">${RESULT_WORD[outcome(m).key]}</span>`
-        : `<span class="match-time">${m.time || "–"}</span>`;
-
-      li.innerHTML = `
-        <span class="match-date">
-          <span class="md-wd">${fmtWeekday(m.date)}</span>
-          <span class="md-d">${fmtDate(m.date)}</span>
-        </span>
-        <span class="match-teams">
-          <span class="match-opp">${teamLogo(m.logo)}${escHtml(m.opponent)}</span>
-          <span class="match-where">${m.stage ? escHtml(m.stage) + " · " : ""}${m.home ? "hazai" : "idegenben"}</span>
-        </span>
-        <span class="match-right">${right}</span>`;
-      li.addEventListener("click", () => openGameModal(leagueKey, m));
-      li.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openGameModal(leagueKey, m);
-        }
-      });
-      return li;
-    };
+    const row = (m) => matchRow(m, leagueKey);
 
     const section = (title, list) => {
       if (!list.length) return;
@@ -1074,7 +1453,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
       if (r.us || r.team === US) tr.className = "us";
       tr.innerHTML = `
         <td class="c-pos">${i + 1}</td>
-        <td class="c-team"><span class="team-cell">${teamLogo(r.logo)}${escHtml(r.team)}</span>${
+        <td class="c-team"><span class="team-cell">${teamLogo(r.logo)}${r.us ? escHtml(r.team) : teamBtn(r.team)}</span>${
           anyForm ? `<span class="team-form">${formDots(formOf(league, r.team))}</span>` : ""
         }</td>
         <td>${r.gp ?? "–"}</td>
@@ -1130,7 +1509,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
   function renderStandings(host, league) {
     const groups = (league.groups || []).filter((g) => g.standings && g.standings.length);
     if (!groups.length) {
-      host.appendChild(empty("A tabella a szezon rajtja után jelenik meg. 📊"));
+      host.appendChild(empty("A tabella a szezon rajtja után jelenik meg."));
       return;
     }
 
@@ -1181,33 +1560,11 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     const upcoming = ours.filter((g) => !gamePlayed(g)).sort(byDate);
 
     if (!done.length && !upcoming.length) {
-      host.appendChild(empty("A csoport sorsolása hamarosan érkezik. 🗓️"));
+      host.appendChild(empty("A csoport sorsolása hamarosan érkezik."));
       return;
     }
 
-    const teams = league.teams || {};
-    const logoOf = (name) => teamLogo(teams[name] && teams[name].logo);
-
-    const row = (g) => {
-      const mine = g.home === US || g.away === US;
-      const isDone = gamePlayed(g);
-      const homeWon = isDone && g.hs > g.as;
-      // Lejátszott meccsnél az eredmény, előtte a kezdés ideje áll
-      // ugyanott – ha még az sincs kiírva, egy halvány „vs”.
-      const middle = isDone
-        ? `${g.hs}–${g.as}${g.ot ? '<span class="match-ot">h.u.</span>' : ""}`
-        : g.time || "vs";
-      return `
-        <div class="gr-row${mine ? " is-us" : ""}${isDone ? "" : " upcoming"}">
-          <span class="gr-team gr-home${homeWon ? " won" : ""}">
-            <span class="gr-name">${escHtml(g.home)}</span>${logoOf(g.home)}
-          </span>
-          <span class="gr-score">${middle}</span>
-          <span class="gr-team gr-away${isDone && !homeWon ? " won" : ""}">
-            ${logoOf(g.away)}<span class="gr-name">${escHtml(g.away)}</span>
-          </span>
-        </div>`;
-    };
+    const row = (g) => groupRow(g, league);
 
     // Meccsnaponként egy fejléc („Szo · okt. 3.”), alatta az aznapi meccsek
     const byDay = (list) => {
@@ -1510,7 +1867,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     // pontvadászatnál, hogy látsszon, mi fog majd ide kerülni.
     if (!rows.length) {
       host.appendChild(
-        empty("Az első forduló után itt jelenik meg a csoport pontversenye. 🏒")
+        empty("Az első forduló után itt jelenik meg a csoport pontversenye.")
       );
       return;
     }
@@ -1589,9 +1946,11 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     const tiles = [
       { v: idx + 1 + ".", l: "Helyezés" },
       {
-        v: [r.w ?? 0, otWins(r), otLosses(r), r.v ?? 0].join("–"),
-        l: "Gy–H.Gy–H.V–V",
-        cls: "is-record", // négy szám, ezért kicsit kisebb betű
+        v: (r.w || 0) + otWins(r) + "–" + ((r.v || 0) + otLosses(r)),
+        l: "Győzelem–vereség",
+        // hosszabbításos / szétlövéses meccsnél kiírjuk, mennyi dőlt el úgy
+        sub: otWins(r) + otLosses(r) ? "ebből h.u.: " + otWins(r) + "–" + otLosses(r) : "",
+        title: "Győzelmek és vereségek összesen; h.u. = hosszabbításban vagy szétlövésben eldőlt meccsek",
       },
       { v: r.pts ?? 0, l: "Pont" },
       { v: (gd > 0 ? "+" : "") + gd, l: "Gólkülönbség" },
@@ -1613,85 +1972,327 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
         (t) =>
           `<div class="ls-tile${t.cls ? " " + t.cls : ""}"${
             t.title ? ` title="${t.title}"` : ""
-          }>` + `<strong>${t.v}</strong><span>${t.l}</span></div>`
+          }>` + `<strong>${t.v}</strong><span>${t.l}</span>${t.sub ? `<small>${t.sub}</small>` : ""}</div>`
       )
       .join("");
   }
 
-  // ---- Házi pontvadászat ----
-  // A saját játékosaink rangsora pont szerint. Külön adat nem kell hozzá:
-  // a keret a team.js-ből, az összesítés a statisztika.js-ből jön.
-  function renderScorers(host, key) {
-    if (typeof TEAMS === "undefined" || typeof Stats === "undefined") return;
+  // ---- Saját játékosaink statisztikái ----
+  // Külön adat nem kell hozzá: a keret a team.js-ből, az összesítés a
+  // statisztika.js-ből jön. Erre épül a Statisztika fül játékostáblázata és
+  // a kezdőlapi csapatkártyák „Legjobb pontszerzők” listája.
+  //
+  // Egy keret mezőnyjátékosai pont szerint rendezve (aki már játszott). Null,
+  // ha a keret vagy a statisztika nincs betöltve.
+  function scorerRows(key) {
+    if (typeof TEAMS === "undefined" || typeof Stats === "undefined") return null;
     const team = TEAMS[key];
-    if (!team) return;
+    if (!team) return null;
 
     // Kapusok nélkül – nekik saját mutatóik vannak a kártyán
     const mezony = (team.zones || [])
       .reduce((all, z) => all.concat(z.players || []), [])
       .filter((p) => p.pos !== "Kapus");
 
-    const sorok = mezony
+    return mezony
       .map((p) => ({ p: p, st: Stats.skater(p.nick, key) }))
       .filter((r) => !r.st._empty)
       .sort((a, b) =>
         Number(b.st.P) - Number(a.st.P) ||
         Number(b.st.G) - Number(a.st.G) ||
         Number(a.st.M) - Number(b.st.M));
+  }
 
-    if (!sorok.length) {
-      host.appendChild(empty("Az első meccs után itt jelenik meg a házi pontvadászat. 🥅"));
+  // Tizedes szám magyarosan (vesszővel)
+  const fmtNum = (v, d) => v.toFixed(d == null ? 1 : d).replace(".", ",");
+
+  // ---- Csapatstatisztika (Statisztika fül) ----
+  // A szezon összesített csapatmutatói a lejátszott meccsek jegyzőkönyveiből
+  // (GAME_STATS): ugyanazok a számok, amik egy-egy meccs „Összefoglaló”
+  // fülén látszanak, csak az egész szezonra. A hazai/idegenbeli mérleg a
+  // menetrendből jön, így akkor is megvan, ha egy jegyzőkönyv még hiányzik.
+  function renderTeamStats(host, key, league) {
+    const games = (typeof GAME_STATS !== "undefined" ? GAME_STATS : []).filter((g) => g.league === key);
+    if (!games.length) {
+      host.appendChild(empty("Az első meccs jegyzőkönyve után itt jelennek meg a csapat szezonstatisztikái."));
       return;
     }
+    const n = games.length;
+    const gf = sum(games.map((g) => g.us));
+    const ga = sum(games.map((g) => g.them));
+
+    // Kapura lövés – csak azokból a meccsekből, ahol vezették
+    const shotGames = games.filter((g) => g.shots);
+    const shotsUs = sum(shotGames.map((g) => sum(g.shots.us)));
+    const shotsThem = sum(shotGames.map((g) => sum(g.shots.them)));
+
+    // Védések: a mi kapusaink és az ellenfél kapusai
+    const ourGk = games.reduce(
+      (all, g) => all.concat(Object.values(g.goalies || {}).filter((l) => typeof l.sv === "number")),
+      []
+    );
+    const ourSv = sum(ourGk.map((l) => l.sv));
+    const ourGa = sum(ourGk.map((l) => l.ga));
+    const oppGk = games.map((g) => g.oppGk).filter(Boolean);
+    const oppSv = sum(oppGk.map((o) => o.sv));
+    const oppGa = sum(oppGk.map((o) => o.ga));
+
+    // Kiállítások percben (a meccsnaplóból)
+    const evGames = games.filter((g) => (g.events || []).length);
+    const pim = (us) =>
+      sum(evGames.map((g) => sum(g.events.filter((e) => e.kind === "kiall" && e.us === us).map((e) => e.min || 0))));
+
+    // [címke, mi, ők, kiírás(mi), kiírás(ők)]
+    const rows = [["Gól / meccs", gf / n, ga / n, fmtNum(gf / n), fmtNum(ga / n)]];
+    if (shotGames.length) {
+      const m = shotGames.length;
+      rows.push(["Kapura lövés / meccs", shotsUs / m, shotsThem / m, fmtNum(shotsUs / m), fmtNum(shotsThem / m)]);
+      const x = pct(sum(shotGames.map((g) => g.us)), shotsUs);
+      const y = pct(sum(shotGames.map((g) => g.them)), shotsThem);
+      if (x !== null && y !== null) rows.push(["Lövéshatékonyság", x, y, fmtPct(x), fmtPct(y)]);
+    }
+    {
+      const x = pct(ourSv, ourSv + ourGa);
+      const y = pct(oppSv, oppSv + oppGa);
+      if (x !== null && y !== null) rows.push(["Védési hatékonyság", x, y, fmtPct(x), fmtPct(y)]);
+    }
+    if (evGames.length) {
+      const m = evGames.length;
+      rows.push(["Kiállítás (perc) / meccs", pim(true) / m, pim(false) / m, fmtNum(pim(true) / m), fmtNum(pim(false) / m)]);
+    }
+    const bars = rows
+      .map(([label, us, them, usTxt, themTxt]) => {
+        const tot = us + them || 1;
+        return `
+        <div class="gm-cmp">
+          <b class="gm-cmp-us">${usTxt}</b>
+          <span class="gm-cmp-lbl">${label}</span>
+          <b class="gm-cmp-them">${themTxt}</b>
+          <div class="gm-cmp-bar"><i style="width:${(us / tot) * 100}%"></i></div>
+        </div>`;
+      })
+      .join("");
+
+    // Csempék: emberelőny, emberhátrány, hazai és idegenbeli mérleg
+    const ppN = sum(games.map((g) => (g.pp ? g.pp.n : 0)));
+    const ppG = sum(games.map((g) => (g.pp ? g.pp.g : 0)));
+    const pkN = sum(games.map((g) => (g.pk ? g.pk.n : 0)));
+    const pkGa = sum(games.map((g) => (g.pk ? g.pk.ga : 0)));
+    const done = (league.matches || []).filter(played);
+    const record = (home) => {
+      const list = done.filter((m) => !!m.home === home);
+      const w = list.filter((m) => m.us > m.them).length;
+      return list.length ? w + "–" + (list.length - w) : "–";
+    };
+    const tiles = [
+      {
+        v: ppN ? fmtPct(pct(ppG, ppN)) : "–",
+        l: "Emberelőny",
+        sub: ppN ? ppG + " gól " + ppN + " emberelőnyből" : "még nem volt",
+      },
+      {
+        v: pkN ? fmtPct(pct(pkN - pkGa, pkN)) : "–",
+        l: "Emberhátrány kivédve",
+        sub: pkN ? pkN - pkGa + " kivédve " + pkN + " emberhátrányból" : "még nem volt",
+      },
+      { v: record(true), l: "Hazai mérleg", sub: "győzelem–vereség" },
+      { v: record(false), l: "Idegenbeli mérleg", sub: "győzelem–vereség" },
+    ];
+
+    // Gólok harmadonként (a hosszabbítás és a szétlövés külön oszlop, ha volt)
+    const perOrder = [];
+    const per = {};
+    games.forEach((g) =>
+      (g.periods || []).forEach((p) => {
+        if (!per[p.p]) {
+          per[p.p] = { us: 0, them: 0 };
+          perOrder.push(p.p);
+        }
+        per[p.p].us += p.us || 0;
+        per[p.p].them += p.them || 0;
+      })
+    );
+    const perName = (p) => (p === "OT" ? "Hosszabbítás" : p === "SO" ? "Szétlövés" : p + ". harmad");
+    const rank = (p) => (p === "OT" ? 90 : p === "SO" ? 91 : Number(p) || 50);
+    perOrder.sort((x, y) => rank(x) - rank(y));
+    const periods = perOrder.length
+      ? `<div class="gm-split-h">Lőtt–kapott gól harmadonként</div><div class="gm-pershots">${perOrder
+          .map((p) => `<span><small>${perName(p)}</small><b>${per[p].us}–${per[p].them}</b></span>`)
+          .join("")}</div>`
+      : "";
+
+    host.innerHTML = `
+      <div class="ts-tiles">${tiles
+        .map((t) => `<div class="ls-tile"><strong>${t.v}</strong><span>${t.l}</span><small>${t.sub}</small></div>`)
+        .join("")}</div>
+      <div class="ts-cmp">
+        <div class="ts-cmp-head"><span>Ice Unicorns</span><span>Ellenfelek</span></div>
+        ${bars}
+      </div>
+      ${periods}
+      <p class="lg-legend">${n} lejátszott meccs jegyzőkönyve alapján. A lövéshatékonyság a kapura lövésekből lett gólok aránya, a védési hatékonyság a kapusok védéseinek aránya a kapura lövésekhez képest.</p>`;
+  }
+
+  // ---- Játékosstatisztika (Statisztika fül) ----
+  // A keret minden pályára lépett mezőnyjátékosa egy rendezhető táblázatban
+  // (az oszlopfejre kattintva), alatta a kapusok a saját mutatóikkal. A névre
+  // kattintva a játékos kártyája nyílik meg (team.js: window.IU_openPlayer).
+  function renderPlayerStats(host, key) {
+    const sorok = scorerRows(key);
+    if (!sorok) return;
+    if (!sorok.length) {
+      host.appendChild(empty("Az első meccs után itt jelenik meg a játékosok statisztikája."));
+      return;
+    }
+    const komoly = TEAMS[key] && TEAMS[key].komoly;
+    const nev = (p) => (komoly && p.name ? p.name : p.nick);
+    const nameBtn = (p) =>
+      `<button type="button" class="pl-link" data-nick="${escHtml(p.nick)}">${escHtml(nev(p))}</button>`;
+
+    const data = sorok.map((r) => {
+      const M = Number(r.st.M) || 0;
+      const P = Number(r.st.P) || 0;
+      return {
+        p: r.p,
+        num: r.p.num == null ? 999 : Number(r.p.num),
+        name: nev(r.p),
+        pos: r.p.pos,
+        M: M,
+        G: Number(r.st.G) || 0,
+        A: Number(r.st.A) || 0,
+        P: P,
+        PPG: M ? P / M : 0,
+        BP: Number(r.st.BP) || 0,
+        PM: Number(r.st.PM) || 0,
+      };
+    });
+
+    // text: true → szöveges oszlop (növekvő az alap), különben csökkenő
+    const cols = [
+      { k: "num", l: "#", t: "Mezszám", text: true, cls: "c-pos c-opt" },
+      { k: "name", l: "Játékos", t: "Név", text: true, cls: "c-team" },
+      { k: "pos", l: "Poszt", t: "Poszt", text: true, cls: "c-opt" },
+      { k: "M", l: "M", t: "Mérkőzés" },
+      { k: "G", l: "G", t: "Gól" },
+      { k: "A", l: "A", t: "Gólpassz" },
+      { k: "P", l: "P", t: "Pont (gól + gólpassz)", cls: "c-pts" },
+      { k: "PPG", l: "P/M", t: "Pont meccsenként", cls: "c-opt" },
+      { k: "BP", l: "BP", t: "Büntetőperc" },
+      { k: "PM", l: "+/−", t: "Plusz/mínusz" },
+    ];
+    let sortKey = "P";
+    let dir = -1;
 
     const wrap = document.createElement("div");
     wrap.className = "table-scroll";
     const table = document.createElement("table");
-    table.className = "standings scorers";
-    table.innerHTML = `
-      <thead>
-        <tr>
-          <th class="c-pos">#</th>
-          <th class="c-team">Játékos</th>
-          <th title="Mérkőzés">M</th>
-          <th title="Gól">G</th>
-          <th title="Gólpassz">A</th>
-          <th class="c-pts" title="Pont">P</th>
-        </tr>
-      </thead>
-      <tbody></tbody>`;
-
-    // A táblázatba csak a pontszerzők kerülnek; aki még pont nélkül áll,
-    // az alatta egy sorban, név szerint – így nem egy hosszú nullás lista.
-    const pontos = sorok.filter((r) => Number(r.st.P) > 0);
-    const nullas = sorok.filter((r) => !(Number(r.st.P) > 0));
-    const nev = (p) => (TEAMS[key] && TEAMS[key].komoly && p.name ? p.name : p.nick);
-    if (!pontos.length) {
-      host.appendChild(empty("Még senki nem szerzett pontot – az első gól után itt a rangsor. 🥅"));
-    }
-
+    table.className = "standings scorers pstats";
+    table.innerHTML =
+      "<thead><tr>" +
+      cols
+        .map(
+          (c) =>
+            `<th class="${c.cls || ""}" data-k="${c.k}"><button type="button" class="th-sort" title="${c.t} – rendezés">${c.l}<i aria-hidden="true"></i></button></th>`
+        )
+        .join("") +
+      "</tr></thead><tbody></tbody>";
     const tbody = table.querySelector("tbody");
-    pontos.forEach((r, i) => {
-      const tr = document.createElement("tr");
-      if (i < 3) tr.className = "rang" + (i + 1);
-      tr.innerHTML = `
-        <td class="c-pos">${i + 1}</td>
-        <td class="c-team">${nev(r.p)}</td>
-        <td>${r.st.M}</td>
-        <td>${r.st.G}</td>
-        <td>${r.st.A}</td>
-        <td class="c-pts">${r.st.P}</td>`;
-      tbody.appendChild(tr);
-    });
 
-    wrap.appendChild(table);
-    if (pontos.length) host.appendChild(wrap);
-    if (nullas.length) {
-      const p = document.createElement("p");
-      p.className = "lg-legend";
-      p.innerHTML = `<b>Még pont nélkül (${nullas.length}):</b> ${nullas.map((r) => nev(r.p)).join(", ")}`;
-      host.appendChild(p);
+    const cell = {
+      num: (d) => (d.p.num != null ? d.p.num : "–"),
+      name: (d) => nameBtn(d.p),
+      pos: (d) => escHtml(d.pos),
+      PPG: (d) => fmtNum(d.PPG, 2),
+      PM: (d) => (d.PM > 0 ? "+" : "") + d.PM,
+    };
+    function draw() {
+      const col = cols.find((c) => c.k === sortKey);
+      const cmp = (x, y) =>
+        col.text && col.k !== "num"
+          ? String(x[sortKey]).localeCompare(String(y[sortKey]), "hu")
+          : x[sortKey] - y[sortKey];
+      const list = data
+        .slice()
+        .sort((x, y) => dir * cmp(x, y) || y.P - x.P || y.G - x.G || x.name.localeCompare(y.name, "hu"));
+      tbody.innerHTML = list
+        .map(
+          (d) =>
+            "<tr>" +
+            cols
+              .map((c) => `<td class="${c.cls || ""}${c.k === sortKey ? " is-sorted" : ""}">${cell[c.k] ? cell[c.k](d) : d[c.k]}</td>`)
+              .join("") +
+            "</tr>"
+        )
+        .join("");
+      table.querySelectorAll("th").forEach((th) => {
+        const on = th.dataset.k === sortKey;
+        th.setAttribute("aria-sort", on ? (dir > 0 ? "ascending" : "descending") : "none");
+      });
     }
+    table.querySelector("thead").addEventListener("click", (e) => {
+      const th = e.target.closest("th");
+      if (!th) return;
+      const col = cols.find((c) => c.k === th.dataset.k);
+      if (sortKey === col.k) dir = -dir;
+      else {
+        sortKey = col.k;
+        dir = col.text ? 1 : -1;
+      }
+      draw();
+    });
+    draw();
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+
+    // Kapusok – nekik saját mutatóik vannak
+    const kapusok = ((TEAMS[key] || {}).zones || [])
+      .reduce((all, z) => all.concat(z.players || []), [])
+      .filter((p) => p.pos === "Kapus")
+      .map((p) => ({ p: p, st: Stats.goalie(p.nick, key) }))
+      .filter((r) => !r.st._empty);
+    if (kapusok.length) {
+      const h = document.createElement("h3");
+      h.className = "lg-sub";
+      h.innerHTML = `Kapusok<span>${kapusok.length}</span>`;
+      const gw = document.createElement("div");
+      gw.className = "table-scroll";
+      gw.innerHTML = `<table class="standings scorers pstats">
+        <thead><tr>
+          <th class="c-team">Kapus</th>
+          <th title="Mérkőzés">M</th>
+          <th title="Kapott gól">KG</th>
+          <th title="Védés">VÉD</th>
+          <th class="c-pts" title="Védési hatékonyság">VÉD%</th>
+          <th title="Kapott gól átlag (60 percre)">KGÁ</th>
+          <th title="Kapott gól nélküli mérkőzés">SO</th>
+        </tr></thead>
+        <tbody>${kapusok
+          .map(
+            (r) => `<tr>
+              <td class="c-team">${nameBtn(r.p)}</td>
+              <td>${r.st.M}</td><td>${r.st.KG}</td><td>${r.st.V}</td>
+              <td class="c-pts">${String(r.st.SZ).replace(".", ",")}</td>
+              <td>${String(r.st.KGA).replace(".", ",")}</td><td>${r.st.SO}</td>
+            </tr>`
+          )
+          .join("")}</tbody></table>`;
+      host.appendChild(h);
+      host.appendChild(gw);
+    }
+
+    const leg = document.createElement("p");
+    leg.className = "lg-legend";
+    leg.innerHTML =
+      "<b>M</b> meccs · <b>G</b> gól · <b>A</b> gólpassz · <b>P</b> pont · <b>P/M</b> pont meccsenként · " +
+      "<b>BP</b> büntetőperc · <b>+/−</b> plusz/mínusz · <b>KG</b> kapott gól · <b>VÉD%</b> védési hatékonyság · " +
+      "<b>KGÁ</b> kapott gól átlag 60 percre · <b>SO</b> kapott gól nélküli meccs. " +
+      "Az oszlopfejre kattintva rendezhető, a névre kattintva a játékos kártyája nyílik meg.";
+    host.appendChild(leg);
+
+    host.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pl-link");
+      if (btn && typeof window.IU_openPlayer === "function") window.IU_openPlayer(btn.dataset.nick);
+    });
   }
 
   // ---- Strukturált adat a keresőknek (schema.org SportsEvent) ----
@@ -1770,7 +2371,7 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
           .join("");
         const note = ARCHIVE
           ? LEAGUES[key]
-            ? `<p class="season-note">📚 Archív szezon: a ${ARCHIVE} szezon végeredményeit látod.</p>`
+            ? `<p class="season-note">Archív szezon: a ${ARCHIVE} szezon végeredményeit látod.</p>`
             : `<p class="season-note">Ehhez a szezonhoz nincs archív adat ebben a bajnokságban.</p>`
           : "";
         bar.innerHTML =
@@ -1801,9 +2402,6 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     if (next && ARCHIVE) next.remove();
     else if (next) renderNext(next, key, league.label);
 
-    const last = panel.querySelector("[data-last-match]");
-    if (last) renderLast(last, key);
-
     // A többi blokknak konkrét bajnokság kell – a kezdőlapon nincsenek is meg
     if (key === MIND) return;
 
@@ -1818,8 +2416,11 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     const standings = panel.querySelector("[data-standings]");
     if (standings) renderStandings(standings, league);
 
-    const scorers = panel.querySelector("[data-scorers]");
-    if (scorers) renderScorers(scorers, key);
+    const teamStats = panel.querySelector("[data-team-stats]");
+    if (teamStats) renderTeamStats(teamStats, key, league);
+
+    const playerStats = panel.querySelector("[data-player-stats]");
+    if (playerStats) renderPlayerStats(playerStats, key);
 
     const groupResults = panel.querySelector("[data-group-results]");
     if (groupResults) renderGroupResults(groupResults, league);
@@ -1858,17 +2459,31 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
     if (leagueScorers) renderLeagueScorers(leagueScorers, league);
   });
 
-  const heroStats = document.querySelector("[data-hero-stats]");
-  if (heroStats) renderHeroStats(heroStats);
+  const teamCards = document.querySelector("[data-team-cards]");
+  if (teamCards) renderTeamCards(teamCards);
 
-  // ---- Al-fülek (Menetrend / Tabella / Pontverseny / Fordulók) ----
-  // A választott fület megjegyezzük (csak ebben a böngészőben), hogy
-  // visszatéréskor ugyanott folytasd.
+  // ---- Fülsor (Menetrend / Tabella / Statisztika / Fordulók / Keret) ----
+  // A választott fül a címsorba kerül (pl. ob4c.html#tabella), így megosztható,
+  // és a kezdőlap kártyái is egyenesen a megfelelő fülre visznek. Ha a link
+  // nem mond fület, a legutóbb nézett nyílik meg (ezt csak ez a böngésző
+  // jegyzi meg).
+  const TAB_ALIAS = { csapat: "keret", bajnoksag: "menetrend", pontverseny: "statisztika" }; // régi linkek
+  const HEADER_H = 76; // a rögzített fejléc magassága (styles.css: .nav-wrap)
   document.querySelectorAll(".lg-tabs").forEach((bar) => {
     const tabs = Array.from(bar.querySelectorAll("[data-lg-tab]"));
     const root = bar.parentElement;
     const store = "lg-tab:" + location.pathname + (bar.dataset.default ? ":" + bar.dataset.default : "");
-    const select = (btn, focus) => {
+    const byName = (name) => {
+      name = TAB_ALIAS[name] || name;
+      return tabs.find((t) => t.dataset.lgTab === name && !t.hidden);
+    };
+    const toBar = () => {
+      window.scrollTo({ top: window.scrollY + root.getBoundingClientRect().top - HEADER_H - 16 });
+    };
+    // opts.hash: a címsorba is kiírjuk · opts.scroll: ha a fülsor már a fejléc
+    // alá ragadt, az új fül elejére ugrunk · opts.focus: billentyűzetes váltás
+    const select = (btn, opts) => {
+      opts = opts || {};
       tabs.forEach((t) => {
         const on = t === btn;
         t.setAttribute("aria-selected", String(on));
@@ -1876,29 +2491,51 @@ const LEAGUES = (typeof window !== "undefined" && window.LEAGUES) || {};
         const panel = root.querySelector('[data-lg-panel="' + t.dataset.lgTab + '"]');
         if (panel) panel.hidden = !on;
       });
-      if (focus) btn.focus();
+      currentTab = btn.dataset.lgTab;
+      if (opts.focus) btn.focus();
+      if (opts.hash) setHash(currentTab);
+      // telefonon a fülsor vízszintesen görgethető: a kiválasztott legyen szem előtt
+      bar.scrollLeft = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+      if (opts.scroll && root.getBoundingClientRect().top < HEADER_H) toBar();
       try {
         localStorage.setItem(store, btn.dataset.lgTab);
       } catch (e) {}
     };
-    tabs.forEach((t) => t.addEventListener("click", () => select(t)));
+    tabs.forEach((t) => t.addEventListener("click", () => select(t, { hash: true, scroll: true })));
     // A rejtett fül (pl. Rájátszás az alapszakaszban) kimarad a léptetésből
     bar.addEventListener("keydown", (e) => {
       const shown = tabs.filter((t) => !t.hidden);
       const i = shown.indexOf(e.target);
       if (i < 0 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
       e.preventDefault();
-      select(shown[(i + (e.key === "ArrowRight" ? 1 : -1) + shown.length) % shown.length], true);
+      select(shown[(i + (e.key === "ArrowRight" ? 1 : -1) + shown.length) % shown.length], { hash: true, focus: true });
     });
     let saved = null;
     try {
       saved = localStorage.getItem(store);
     } catch (e) {}
+    const linked = byName(location.hash.slice(1));
     const start =
-      tabs.find((t) => t.dataset.lgTab === saved && !t.hidden) ||
+      linked ||
+      (saved && byName(saved)) ||
       tabs.find((t) => t.dataset.lgTab === bar.dataset.default && !t.hidden);
     if (start) select(start);
+    else currentTab = (tabs.find((t) => t.getAttribute("aria-selected") === "true") || {}).dataset?.lgTab || "";
+    // Fülre mutató linkről érkezve egyből a fülsorhoz görgetünk
+    if (linked) requestAnimationFrame(toBar);
+    window.addEventListener("hashchange", () => {
+      const t = byName(location.hash.slice(1));
+      if (t && t.dataset.lgTab !== currentTab) {
+        select(t);
+        toBar();
+      }
+    });
   });
+
+  // Meccsre mutató link (#meccs-…) betöltéskor; a későbbi címváltozásokat
+  // (Vissza / Előre, kézi átírás) a fenti popstate-kezelő követi.
+  // Ugyanígy az ellenfél-lapra mutató link (#ellenfel-…).
+  if (!openGameFromHash()) openOppFromHash();
 
   // A következő-meccs kártyák kirajzolása után indul a visszaszámláló.
   startCountdowns();

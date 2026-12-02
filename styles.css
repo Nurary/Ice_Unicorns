@@ -233,6 +233,9 @@ body {
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
+  /* clip: ugyanúgy levág, de a body nem lesz görgető-konténer – különben a
+     position: sticky (bajnoksági fülsor) nem tapadna. Régi böngészőben marad a hidden. */
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -247,8 +250,19 @@ a { color: inherit; text-decoration: none; }
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 1px rgba(27, 36, 80, 0.4)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.25));
+  filter: var(--grad-filter, drop-shadow(0 1px 1px rgba(27, 36, 80, 0.4)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.25)));
 }
+/* Világos módban a főcímek a rózsaszín-narancs háttéren állnak, amibe a
+   szivárvány beleolvad – ott vékony fehér körvonalat kap. (Sötét módban és
+   fehér kártyán nem kell.) */
+.hero-title .grad, .page-hero h1 .grad { --grad-filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 3px rgba(27, 36, 80, 0.3)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-title .grad, :root:not([data-theme="light"]) .page-hero h1 .grad { --grad-filter: initial; }
+}
+:root[data-theme="dark"] .hero-title .grad, :root[data-theme="dark"] .page-hero h1 .grad { --grad-filter: initial; }
+
+h2 .grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: currentColor; filter: none; color: var(--gold); }
+.section-alt h2 .grad { color: var(--pink-ink); }
 
 /* Playful floating background shapes */
 .aurora { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(120% 110% at 50% -10%, var(--bg-2), var(--bg) 65%); }
@@ -309,25 +323,23 @@ a { color: inherit; text-decoration: none; }
 @keyframes bobble { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-12px) rotate(1.5deg); } }
 .eyebrow { display: inline-block; padding: 8px 18px; background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.4); border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--on-pink); margin-bottom: 22px; }
 .hero-title { font-size: clamp(2.7rem, 7.5vw, 5.2rem); font-weight: 800; letter-spacing: -0.01em; color: var(--on-pink); text-shadow: 0 4px 18px rgba(27,36,80,0.25); }
+/* Telefonon a „Székesfehérváron” egy szóként nem fért ki a 2.7rem-es alsó határral */
+@media (max-width: 480px) { .hero-title { font-size: clamp(1.7rem, 9.4vw, 2.7rem); } }
 .hero-lead { margin: 24px auto 0; max-width: 620px; font-size: 1.16rem; color: var(--muted-pink); font-weight: 600; }
 .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
-.hero-stats { display: flex; gap: 48px; justify-content: center; margin-top: 56px; flex-wrap: wrap; }
-.hero-stats div { display: flex; flex-direction: column; }
-.hero-stats strong { font-family: "Baloo 2", sans-serif; font-size: 2.2rem; color: var(--gold); }
-.hero-stats span { font-size: 0.85rem; color: var(--muted-pink); font-weight: 700; }
 
 .scroll-cue { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); width: 26px; height: 42px; border: 2px solid rgba(255,255,255,0.6); border-radius: 14px; display: flex; justify-content: center; }
 .scroll-cue span { width: 4px; height: 8px; background: var(--gold); border-radius: 2px; margin-top: 8px; animation: scrolldot 1.6s infinite; }
 @keyframes scrolldot { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 80% { opacity: 0; transform: translateY(12px); } }
 
 /* Sections */
-.section { padding: 100px 0; position: relative; }
+.section { padding: 72px 0; position: relative; }
 /* Light band breaks up the pink */
 .section-alt { background: var(--surface); border-radius: 48px; margin: 0 16px; }
 .section-alt .kicker { color: var(--pink-ink); }
 .section-alt .section-head h2, .section-alt .section-sub { color: var(--text); }
 
-.section-head { text-align: center; max-width: 680px; margin: 0 auto 54px; }
+.section-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
 .kicker { display: inline-block; font-size: 0.82rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; font-weight: 800; }
 .section-head h2 { font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 800; color: var(--on-pink); }
 .section-sub { margin-top: 14px; color: var(--muted-pink); font-size: 1.06rem; font-weight: 600; }
@@ -338,7 +350,8 @@ a { color: inherit; text-decoration: none; }
 .feature-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .card { background: var(--surface-soft); border: 2px solid var(--surface-border); border-radius: var(--radius); padding: 32px; transition: transform 0.3s var(--bounce), box-shadow 0.3s, border-color 0.3s; }
 .card:hover { transform: translateY(-8px) rotate(-1deg); border-color: var(--pink); box-shadow: 0 18px 36px -16px rgba(255,61,127,0.45); }
-.card-icon { font-size: 2.4rem; margin-bottom: 14px; }
+.card-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 16px; border-radius: 16px; background: var(--surface); border: 2px solid var(--surface-border); color: var(--pink-ink); }
+.card-icon svg { width: 26px; height: 26px; }
 .card h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text); }
 .card p { color: var(--muted); font-size: 0.99rem; font-weight: 600; }
 
@@ -427,11 +440,8 @@ a { color: inherit; text-decoration: none; }
 .ls-tile strong { display: block; font-family: "Baloo 2", sans-serif; font-size: 2rem; color: var(--pink-ink); line-height: 1; font-variant-numeric: tabular-nums; }
 .ls-tile span { display: block; margin-top: 9px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 /* a mérleg-csempén négy szám áll egymás mellett, ezért szűkebb betű kell */
-.ls-tile.is-record strong { font-size: 1.5rem; letter-spacing: -0.01em; }
-.ls-tile.is-record span { letter-spacing: 0.02em; }
 
 /* Két hasáb: menetrend + tabella (a világos sávon) */
-.league-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 36px; align-items: start; }
 /* min-width:0 nélkül a rács-elem kitágulna a tabella szélességére, és a
    html{overflow-x:hidden} levágná a pont-oszlopot ahelyett, hogy görgetne */
 .league-block { min-width: 0; }
@@ -444,19 +454,18 @@ a { color: inherit; text-decoration: none; }
 
 /* Feliratkozás a meccsnaptárra (naptar/*.ics) */
 .cal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.cal-title svg { width: 16px; height: 16px; margin-right: 7px; vertical-align: -3px; color: var(--pink-ink); }
 .cal-title { flex-basis: 100%; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
 .cal-link { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: var(--surface-soft); border: 2px solid var(--surface-border); color: var(--text); font-weight: 700; font-size: 0.88rem; text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--bounce); }
 .cal-link:hover, .cal-link:focus-visible { border-color: var(--pink); transform: translateY(-2px); }
 
 /* ---- Bajnokság al-fülei: Menetrend / Tabella / Pontverseny / Fordulók ---- */
-.lg-tabs { display: flex; gap: 6px; padding: 6px; margin: 0 auto 30px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--surface); border: 2px solid var(--surface-border); border-radius: 999px; }
+.lg-tabs { position: sticky; top: 84px; z-index: 20; box-shadow: 0 10px 24px -14px rgba(27,36,80,0.55); display: flex; gap: 6px; padding: 6px; margin: 0 auto 30px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--surface); border: 2px solid var(--surface-border); border-radius: 999px; }
 .lg-tab { flex: 0 0 auto; padding: 10px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .lg-tab:hover { color: var(--text); background: var(--surface-soft); }
 .lg-tab[aria-selected="true"] { background: var(--pink); color: #fff; }
 .lg-tab:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
 .lg-panel { max-width: 860px; margin: 0 auto; }
-.lg-panel .lg-two { grid-template-columns: 1fr 1fr; }
-.lg-panel:has(.lg-two) { max-width: none; }
 /* Al-cím a listákon belül, darabszámmal */
 .lg-sub { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .lg-sub:first-child { margin-top: 0; }
@@ -502,6 +511,39 @@ a { color: inherit; text-decoration: none; }
    Bal oldalt a negyed- és elődöntők, középen a döntő (alatta a bronz),
    jobb oldalt tükrözve a másik ág. Telefonon a körök egymás alá kerülnek. */
 .lg-panel.lg-wide { max-width: 1120px; }
+.lg-keret-head { max-width: 860px; margin: 0 auto 6px; text-align: center; }
+.match-time.is-tbd { font-size: 0.74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+/* Statisztika fül */
+.lg-stack > .league-block + .league-block { margin-top: 46px; }
+.ts-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+.ts-tiles .ls-tile { padding: 18px 10px; }
+.ts-tiles .ls-tile strong { font-size: 1.7rem; }
+.ls-tile small { display: block; margin-top: 5px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.ts-cmp { margin-bottom: 20px; }
+.ts-cmp-head { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ts-cmp-head span:first-child { color: var(--pink-ink); }
+.pstats th { padding: 0; }
+.pstats thead th:not([data-k]) { padding: 10px 6px; }
+.th-sort { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 100%; padding: 10px 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.pstats th.c-team .th-sort { justify-content: flex-start; }
+.th-sort:hover { color: var(--text); }
+.th-sort:focus-visible { outline: 3px solid var(--ice); outline-offset: -3px; border-radius: 8px; }
+.th-sort i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; opacity: 0; }
+th[aria-sort="descending"] .th-sort i { border-top: 5px solid var(--pink-ink); opacity: 1; }
+th[aria-sort="ascending"] .th-sort i { border-bottom: 5px solid var(--pink-ink); opacity: 1; }
+th[aria-sort="descending"] .th-sort, th[aria-sort="ascending"] .th-sort { color: var(--text); }
+.pstats td.is-sorted { background: var(--surface-soft); }
+.pl-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.pl-link:hover { color: var(--pink-ink); text-decoration: underline; }
+.pl-link:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 720px) { .ts-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .pstats .c-opt { display: none; } }
+/* Bajnoksági oldal: alacsony fejléc, hogy a meccs és a fülsor hamar látsszon */
+.page-hero.page-hero-compact { padding: 112px 0 22px; }
+.page-hero-compact h1 { font-size: clamp(1.8rem, 3.8vw, 2.7rem); }
+.page-hero-compact p { margin-top: 8px; font-size: 1rem; }
+.page-section-snug { padding-bottom: 26px; }
+.section.section-tabs { padding-top: 34px; }
 .lg-po-block + .lg-po-block { margin-top: 34px; }
 .br { display: grid; grid-template-columns: repeat(var(--rounds), minmax(0, 1fr)); gap: 22px; align-items: stretch; }
 .br-col { display: flex; flex-direction: column; min-width: 0; }
@@ -596,6 +638,15 @@ a { color: inherit; text-decoration: none; }
 .gm-overlay.open .gm-card { transform: none; }
 .gm-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.32); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; z-index: 3; transition: background 0.2s; }
 .gm-close:hover { background: rgba(255, 255, 255, 0.5); }
+.gm-share { position: absolute; top: 16px; left: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.32); color: #fff; font: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; transition: background 0.2s; }
+.gm-share:hover { background: rgba(255, 255, 255, 0.5); }
+.gm-share[hidden] { display: none; }
+@media (max-width: 460px) {
+  .gm-share { width: 40px; padding: 0; justify-content: center; }
+  .gm-share span { display: none; }
+  .gm-share.is-done { width: auto; padding: 0 14px; }
+  .gm-share.is-done span { display: inline; }
+}
 .gm-head { position: relative; padding: 28px 32px 22px; background: var(--navy); background-image: linear-gradient(135deg, var(--navy), #2a3670); }
 .gm-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--rainbow); }
 .gm-head { text-align: center; }
@@ -793,7 +844,8 @@ a { color: inherit; text-decoration: none; }
 .contact-info > p { color: var(--muted); margin: 14px 0 26px; font-weight: 600; }
 .contact-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
 .contact-list li { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--text); }
-.contact-list span { font-size: 1.3rem; }
+.contact-list .ci { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px; background: var(--surface-soft); border: 2px solid var(--surface-border); color: var(--pink-ink); }
+.contact-list .ci svg { width: 20px; height: 20px; }
 .contact-list a:hover { color: var(--pink); }
 .contact-form { background: var(--surface-soft); border: 2px solid var(--surface-border); border-radius: var(--radius); padding: 34px; }
 .field { margin-bottom: 18px; }
@@ -835,30 +887,31 @@ a { color: inherit; text-decoration: none; }
 .nav a.nav-cta.active { background: var(--gold); color: var(--navy); }
 
 /* Page hero (subpages) */
-.page-hero { position: relative; padding: 160px 0 56px; text-align: center; }
+.page-hero { position: relative; padding: 128px 0 40px; text-align: center; }
 .page-hero .kicker { color: #fff; opacity: 0.85; }
 .page-hero h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 800; color: var(--on-pink); text-shadow: 0 4px 18px rgba(27,36,80,0.25); }
 .page-hero p { color: var(--muted-pink); max-width: 640px; margin: 16px auto 0; font-weight: 600; font-size: 1.1rem; }
-.page-section { padding: 20px 0 100px; }
+.page-section { padding: 20px 0 72px; }
 
-/* Al-fül váltó (Bajnokság / Csapat) */
-.tab-switch {
-  display: inline-flex; gap: 6px; margin: 28px auto 0; padding: 6px;
-  background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.42);
-  border-radius: 999px; backdrop-filter: blur(8px);
-  box-shadow: 0 12px 26px -14px rgba(27,36,80,0.55);
+/* Lenyíló menücsoport a főmenüben (Bajnokság → OB4C / OB4D) */
+.nav-group { position: relative; }
+.nav-drop { display: inline-flex; align-items: center; gap: 5px; padding: 9px 15px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 0.96rem; font-weight: 700; color: var(--on-pink); cursor: pointer; transition: background 0.2s; }
+.nav-drop:hover, .nav-group.open .nav-drop { background: rgba(255,255,255,0.18); }
+.nav-group.active .nav-drop { background: rgba(255,255,255,0.22); color: #fff; }
+.nav-drop svg { transition: transform 0.2s var(--ease); }
+.nav-group.open .nav-drop svg { transform: rotate(180deg); }
+.nav-drop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nav-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); min-width: 150px; padding: 8px; display: none; flex-direction: column; gap: 2px; background: var(--nav-mobile-bg); backdrop-filter: blur(16px); border-radius: 18px; box-shadow: 0 14px 30px -12px rgba(27,36,80,0.6); }
+.nav-group.open .nav-menu { display: flex; }
+@media (hover: hover) and (min-width: 721px) {
+  .nav-group:hover .nav-menu { display: flex; }
+  .nav-group:hover .nav-drop svg { transform: rotate(180deg); }
 }
-.tab-btn {
-  border: 0; cursor: pointer; padding: 11px 26px; border-radius: 999px;
-  font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 1rem;
-  background: transparent; color: var(--on-pink); white-space: nowrap;
-  transition: background 0.25s var(--ease), color 0.25s, transform 0.25s var(--bounce), box-shadow 0.25s;
-}
-.tab-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
-.tab-btn.active { background: var(--gold); color: var(--navy); box-shadow: 0 10px 22px -10px rgba(255,207,92,0.85); }
-.tab-btn.active:hover { background: var(--gold); }
-.tab-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-[data-panel][hidden] { display: none; }
+.nav-menu a { white-space: nowrap; }
+.nav-menu a:hover { transform: none; }
+.footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 4px 0; }
+.footer-nav a { color: var(--muted-pink); font-weight: 700; font-size: 0.92rem; transition: color 0.2s; }
+.footer-nav a:hover { color: var(--on-pink); }
 
 /* Üres keret üzenet a pályán */
 .rink-empty {
@@ -885,7 +938,8 @@ a { color: inherit; text-decoration: none; }
 .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 
 /* Home quick links */
-.quicklinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.quicklinks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+@media (max-width: 1100px) { .quicklinks { grid-template-columns: repeat(2, 1fr); } }
 a.card { display: block; color: inherit; }
 a.card .card-arrow { display: inline-block; margin-top: 14px; font-weight: 800; color: var(--pink-ink); font-family: "Baloo 2", sans-serif; }
 a.card:hover .card-arrow { transform: translateX(4px); }
@@ -1026,12 +1080,30 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 .g-pick.sel { border-color: var(--pink); background: #fff; box-shadow: 0 8px 18px -8px rgba(255,61,127,0.5); }
 .g-face { width: 52px; height: 52px; border-radius: 50%; background: var(--surface) center/cover no-repeat; border: 2px solid var(--surface-border); }
 .g-pick.sel .g-face { border-color: var(--pink); }
-.g-pn { font-size: 0.74rem; font-weight: 800; color: var(--text); line-height: 1; }
+.g-face-num { display: flex; align-items: center; justify-content: center; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 0.95rem; color: var(--text); }
+.g-pn { font-size: 0.74rem; font-weight: 800; color: var(--text); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .g-pnum { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+/* A kiválasztott kártya mindkét témában fehér – a felirat ezért fix sötét,
+   különben sötét módban fehér alapon fehér lenne. */
+.g-pick.sel .g-pn { color: #1b2450; }
+.g-pick.sel .g-pnum { color: #5b6485; }
+.g-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+.g-chip { padding: 7px 16px; border-radius: 999px; border: 2px solid var(--surface-border); background: var(--surface-soft); color: var(--text); font-family: inherit; font-weight: 800; font-size: 0.86rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.g-chip:hover { border-color: var(--pink); }
+.g-chip.on { background: var(--pink); border-color: var(--pink); color: #fff; }
 
 .g-row { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+/* a .btn-ghost a rózsaszín hero-ra készült (fehér) – a játék paneljén a felülethez igazítjuk */
+.game-root .btn-ghost { background: var(--surface-soft); border-color: var(--surface-border); color: var(--text); }
+.game-root .btn-ghost:hover { border-color: var(--pink); }
+.g-actions { position: sticky; bottom: 12px; z-index: 5; align-items: center; justify-content: space-between; margin-top: 14px; padding: 8px; border-radius: 999px; background: var(--surface); border: 2px solid var(--surface-border); box-shadow: 0 14px 30px -14px rgba(27,36,80,0.6); }
+.g-actions .btn { padding: 11px 22px; font-size: 0.95rem; }
+.g-count { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.g-row-small { margin-top: 12px; }
+.g-row-small .btn { padding: 8px 18px; font-size: 0.86rem; }
 
-.g-play { display: flex; flex-direction: column; align-items: stretch; }
+/* scroll-margin: induláskor a pályához görgetünk, a rögzített fejléc alá */
+.g-play { display: flex; flex-direction: column; align-items: stretch; scroll-margin-top: 84px; }
 .g-hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .g-score { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.2rem; }
 .g-turn { font-weight: 800; font-size: 0.9rem; color: var(--muted); }
@@ -1044,7 +1116,9 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 .g-pow { font-size: 0.76rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; border: 2px solid var(--gold); background: var(--gold); color: var(--navy); cursor: pointer; font-family: inherit; }
 .g-pow:disabled { opacity: 0.4; cursor: default; background: transparent; }
 .g-armed { font-size: 0.72rem; font-weight: 800; color: #1aa86b; }
-.g-canvas { width: 100%; max-width: 440px; margin: 0 auto; display: block; border-radius: 18px; background: transparent; touch-action: none; box-shadow: 0 18px 40px -18px rgba(27,36,80,0.45); }
+/* A pálya (520×760) a képernyő magasságához is igazodik, hogy a HUD-dal
+   és a gombokkal együtt görgetés nélkül kiférjen. */
+.g-canvas { width: 100%; width: min(100%, max(220px, calc((100vh - 250px) * 520 / 760))); width: min(100%, max(220px, calc((100dvh - 250px) * 520 / 760))); max-width: 440px; margin: 0 auto; display: block; border-radius: 18px; background: transparent; touch-action: none; box-shadow: 0 18px 40px -18px rgba(27,36,80,0.45); }
 .g-turnpill { display: inline-block; padding: 7px 18px; border-radius: 999px; color: #fff; font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 0.95rem; box-shadow: 0 6px 14px -6px rgba(27,36,80,0.45); animation: gpulse 1.6s var(--ease) infinite; }
 @keyframes gpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .g-tip { text-align: center; color: var(--muted); font-size: 0.86rem; font-weight: 600; margin: 10px 0 0; }
@@ -1052,16 +1126,79 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 
 @media (max-width: 460px) { .g-picks { grid-template-columns: repeat(3, 1fr); } .g-face { width: 46px; height: 46px; } }
 
+/* ===== Kezdőlap: tömör fejléc + csapatkártyák ===== */
+.hero.hero-compact { min-height: 0; padding: 116px 0 34px; }
+.hero-compact .hero-logo { width: clamp(104px, 15vw, 140px); border-radius: 22px; margin-bottom: 14px; }
+.hero-compact .eyebrow { margin-bottom: 14px; }
+.hero-compact .hero-title { font-size: clamp(2.2rem, 5.4vw, 3.7rem); }
+.hero-compact .hero-lead { margin-top: 14px; font-size: 1.06rem; }
+.hero-compact .hero-actions { margin-top: 24px; }
+@media (max-width: 480px) { .hero-compact .hero-title { font-size: clamp(1.7rem, 9.4vw, 2.7rem); } }
+/* Telefonon még tömörebb, hogy a következő meccs már az első képernyőn kezdődjön */
+@media (max-width: 560px) {
+  .hero.hero-compact { padding: 92px 0 22px; }
+  .hero-compact .hero-logo { width: 84px; border-radius: 18px; margin-bottom: 10px; }
+  .hero-compact .eyebrow { padding: 6px 14px; font-size: 0.74rem; margin-bottom: 10px; }
+  .hero-compact .hero-lead { margin-top: 10px; font-size: 0.98rem; }
+  .hero-compact .hero-actions { margin-top: 18px; gap: 10px; }
+  .hero-compact .hero-actions .btn { padding: 12px 22px; font-size: 0.95rem; }
+}
+.section-snug { padding: 0 0 56px; }
+.section-head-tight { margin-bottom: 30px; }
+
+.team-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.tc { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 26px; border-radius: 28px; background: var(--surface); border: 2px solid var(--surface-border); box-shadow: 0 20px 40px -26px rgba(27,36,80,0.45); }
+.tc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tc-title h3 { font-size: 1.8rem; line-height: 1; }
+.tc-title h3 a { color: var(--text); }
+.tc-title h3 a:hover { color: var(--pink-ink); }
+.tc-title span { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tc-pos { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 18px; border-radius: 999px; background: var(--pink); color: #fff; font-family: "Baloo 2", sans-serif; white-space: nowrap; }
+.tc-pos strong { font-size: 1.5rem; line-height: 1; }
+.tc-pos span { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.tc-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tc-nums div { text-align: center; padding: 12px 4px; border-radius: 16px; background: var(--surface-soft); border: 1px solid var(--surface-border); }
+.tc-nums strong { display: block; font-family: "Baloo 2", sans-serif; font-size: 1.35rem; line-height: 1; color: var(--pink-ink); font-variant-numeric: tabular-nums; }
+.tc-nums span { display: block; margin-top: 6px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.tc-mini th, .tc-mini td { padding: 7px 6px; }
+.tc-mini .match-opp { font-size: 0.92rem; }
+.tc-k { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tc-rows { display: flex; flex-direction: column; gap: 8px; }
+.tc-rows:empty { display: none; }
+.tc-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--surface-soft); border: 1px solid var(--surface-border); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s; }
+.tc-row:hover { border-color: var(--pink); }
+.tc-row:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+.tc-v { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tc-v small { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.tc-end { display: inline-flex; align-items: center; gap: 8px; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-go { color: var(--pink-ink); }
+.tc-scorers ol { list-style: none; margin: 6px 0 0; padding: 0; }
+.tc-scorers li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--surface-border); font-weight: 800; color: var(--text); }
+.tc-scorers li:last-child { border-bottom: 0; }
+.tc-scorers li span { font-size: 0.84rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.tc-scorers li span b { font-family: "Baloo 2", sans-serif; font-size: 1rem; color: var(--pink-ink); }
+.tc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.tc-links a { padding: 8px 16px; border-radius: 999px; border: 2px solid var(--surface-border); font-weight: 800; font-size: 0.86rem; color: var(--text); transition: border-color 0.2s, color 0.2s; }
+.tc-links a:hover { border-color: var(--pink); color: var(--pink-ink); }
+.tc-links a.is-main { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.tc-links a.is-main:hover { color: var(--navy); filter: brightness(1.05); }
+@media (max-width: 900px) { .team-cards { grid-template-columns: 1fr; } }
+@media (max-width: 460px) {
+  .tc { padding: 20px 16px; border-radius: 24px; }
+  .tc-nums { grid-template-columns: repeat(2, 1fr); }
+  .tc-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .tc-row .tc-k { grid-column: 1 / -1; }
+}
+
 /* Reveal on scroll */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--bounce); }
 .reveal.in { opacity: 1; transform: none; }
 
 /* Responsive */
 @media (max-width: 900px) {
-  .feature-cards, .work-grid, .quicklinks, .league-grid, .lg-panel .lg-two { grid-template-columns: 1fr; }
+  .feature-cards, .work-grid, .quicklinks { grid-template-columns: 1fr; }
   .lg-tabs { margin-bottom: 22px; }
   .lg-tab { padding: 9px 14px; font-size: 0.88rem; }
-  .league-grid { gap: 44px; }
   .card-grid, .team-grid { grid-template-columns: repeat(2, 1fr); }
   .contact-wrap { grid-template-columns: 1fr; gap: 36px; }
   .support-grid { grid-template-columns: 1fr; }
@@ -1074,10 +1211,14 @@ a.card:hover .card-arrow { transform: translateX(4px); }
   .nav.open { transform: translateY(0); }
   .nav a { width: 100%; padding: 14px; font-size: 1.05rem; }
   .nav .nav-cta { text-align: center; margin-top: 8px; }
+  .nav-group { width: 100%; }
+  .nav-drop { width: 100%; padding: 14px 14px 4px; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; pointer-events: none; }
+  .nav-drop svg { display: none; }
+  .nav-group.active .nav-drop { background: transparent; }
+  .nav-menu { position: static; display: flex; transform: none; min-width: 0; padding: 0 0 0 12px; background: none; backdrop-filter: none; box-shadow: none; border-radius: 0; }
   .nav-toggle { display: flex; }
-  .section { padding: 76px 0; }
+  .section { padding: 54px 0; }
   .section-alt { margin: 0 8px; border-radius: 32px; }
-  .hero-stats { gap: 32px; }
   .cta-banner { padding: 34px; }
   .next-match { padding: 24px 16px 30px; gap: 16px; }
   .nm-board { gap: 6px; }
@@ -1087,7 +1228,6 @@ a.card:hover .card-arrow { transform: translateX(4px); }
   .league-summary > .ls-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ls-tile { padding: 18px 10px; }
   .ls-tile strong { font-size: 1.7rem; }
-  .ls-tile.is-record strong { font-size: 1.3rem; }
   /* szűkebb tabella, hogy a pont-oszlop is elférjen görgetés nélkül */
   .standings th, .standings td { padding: 9px 3px; font-size: 0.84rem; }
   /* a hosszabbításos oszlopok szűkebbek, hogy a tabella kiférjen a telefonra */
@@ -1107,7 +1247,6 @@ a.card:hover .card-arrow { transform: translateX(4px); }
   .bench-side::before { left: 50%; top: -5px; transform: translateX(-50%); width: 70px; height: 5px; }
   .bench { flex-direction: row; flex-wrap: wrap; gap: 14px 16px; }
   .bench-gatelabel { display: none; }
-  .tab-btn { padding: 10px 18px; font-size: 0.94rem; }
   .skater { width: 74px; }
   .skater .puck { width: 56px; height: 56px; font-size: 1.15rem; }
   .card-grid { grid-template-columns: 1fr; }
@@ -1123,42 +1262,16 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 
 /* ===== Kezdőlap: legutóbbi eredmény ===== */
 .section-tight { padding-top: 0; }
-.last-match { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 26px 32px; border-radius: 28px; background: var(--surface); border: 2px solid var(--surface-border); box-shadow: 0 20px 40px -26px rgba(27,36,80,0.45); }
-.last-match .kicker { color: var(--pink-ink); margin-bottom: 4px; }
-.last-match .nm-league { background: var(--surface-soft); border-color: var(--surface-border); color: var(--text); }
-.lm-top { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.lm-date { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.lm-board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; width: min(560px, 100%); }
 /* mi: [név][logó] – ellenfél: [logó][név] */
-.lm-team { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--text); line-height: 1.15; text-align: right; min-width: 0; }
-.lm-team.is-them { flex-direction: row; text-align: left; }
-.lm-logo { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 50%; object-fit: contain; background: #fff; border: 2px solid var(--surface-border); }
-.lm-score { display: flex; align-items: baseline; gap: 6px; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 2.4rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; position: relative; }
-.lm-score i { font-style: normal; color: var(--muted); font-size: 1.6rem; }
-.lm-score small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.last-match.lm-gy .lm-score b:first-child { color: #1aa86b; }
-.last-match.lm-v .lm-score b:last-child { color: #e8417a; }
-.lm-side { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.last-match .btn-ghost { background: var(--surface-soft); border-color: var(--surface-border); color: var(--text); padding: 10px 22px; font-size: 0.95rem; }
-.last-match .btn-ghost:hover { border-color: var(--pink); }
-@media (min-width: 900px) {
-  .last-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; text-align: left; }
-  .lm-top { align-items: flex-start; }
-  .lm-board { width: auto; min-width: 380px; }
-  .lm-side { justify-content: flex-end; }
-}
 @media (max-width: 560px) {
   /* Bajnoksági al-fülek: 2×2-es rács, hogy mind látsszon görgetés nélkül.
      Rájátszás idején (5 fül, egyik sem rejtett) az utolsó kitölti a sort. */
-  .lg-tabs { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; border-radius: 22px; }
-  .lg-tab { text-align: center; }
-  .lg-tabs:not(:has(.lg-tab[hidden])) .lg-tab:last-child { grid-column: 1 / -1; }
-  .last-match { padding: 22px 16px; }
-  .lm-board { gap: 10px; }
-  .lm-team, .lm-team.is-them { flex-direction: column; text-align: center; font-size: 0.92rem; }
-  .lm-score { font-size: 2rem; }
+  /* Telefonon egy sorban marad és vízszintesen görgethető: a fülsor fent
+     tapad, több sorban túl sok helyet venne el. A kiválasztott fület a
+     bajnoksag.js görgeti középre. */
+  .lg-tabs { width: 100%; top: 80px; }
+  .lg-tab { padding: 9px 13px; }
 }
-.hero-stats-note { flex-basis: 100%; margin: -28px 0 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-pink); }
 
 /* ===== Szezonválasztó (bajnoksági oldalak) ===== */
 .season-bar { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; }
@@ -1207,3 +1320,82 @@ a.sponsor:hover { transform: translateY(-3px); }
   * { animation: none !important; scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Telefonon a „következő meccs” kártya és a csempék tömörebbek, hogy a
+   fülsor hamarabb képbe kerüljön */
+@media (max-width: 560px) {
+  .next-match { gap: 12px; padding: 20px 14px 26px; }
+  .next-match .gm-team-logo { width: 54px; height: 54px; }
+  .next-match .gm-team-name { font-size: 1rem; }
+  .nm-center { padding-top: 8px; }
+  .nm-count { gap: 6px; }
+  .nm-count > div { min-width: 48px; padding: 6px 8px; border-radius: 14px; }
+  .nm-count strong { font-size: 1.2rem; }
+  .next-match .btn { padding: 11px 26px; font-size: 0.95rem; }
+  .league-summary { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .league-summary .ls-tile { padding: 14px 4px; border-radius: 18px; }
+  .league-summary .ls-tile strong { font-size: 1.4rem; }
+  .league-summary .ls-tile span { font-size: 0.58rem; letter-spacing: 0.02em; }
+  .league-summary .ls-tile small { font-size: 0.6rem; }
+  .league-summary > .ls-tile:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+/* ===== Telefonos finomítások (a teljes mobil átnézés után) ===== */
+.footer-nav a { padding: 9px 4px; }
+@media (max-width: 560px) {
+  /* Menetrend: a név teljes szélességet kap; lejátszott meccsnél az eredmény
+     és a címke egymás alatt áll, közelgőnél az időpont a név alá kerül.
+     (Enélkül a hosszú csapatnevek betűnként törtek.) */
+  .match-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 14px; }
+  .match-row:hover, .match-row:focus-visible { transform: none; }
+  .match-opp { font-size: 0.95rem; overflow-wrap: break-word; }
+  .match-right { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .match-row.upcoming .match-date { grid-row: 1 / span 2; }
+  .match-row.upcoming .match-teams, .match-row.upcoming .match-right { grid-column: 2 / -1; }
+  .match-row.upcoming .match-right { flex-direction: row; justify-content: flex-start; }
+  .match-row.upcoming .match-time { font-size: 0.8rem; }
+
+  /* Kezdőlapi csapatkártya: az eredmény és a címke egymás alatt, hogy a
+     csapatnévnek maradjon hely */
+  .tc-end { flex-direction: column; align-items: flex-end; gap: 3px; }
+  .tc-go { align-items: center; }
+
+  /* „Fedezd fel” kártyák: ikon balra, szöveg mellette – feleakkora magasság */
+  .quicklinks { gap: 12px; }
+  .quicklinks .card { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 18px; }
+  .quicklinks .card-icon { grid-row: 1 / span 3; margin-bottom: 0; }
+  .quicklinks .card h3 { margin-bottom: 4px; }
+  .quicklinks .card p { font-size: 0.92rem; }
+  a.card .card-arrow { margin-top: 8px; }
+
+  /* Játékostáblázat: szűkebb cellák, hogy mind a hat számoszlop kiférjen */
+  .pstats .th-sort { padding: 10px 3px; }
+  .pstats td { padding: 9px 3px; font-size: 0.86rem; }
+  .pstats .c-team { min-width: 96px; }
+  .pstats .pl-link { padding: 6px 0; }
+
+  /* Apró feliratok: 10,5 px alá ne menjen semmi */
+  .league-summary .ls-tile span { font-size: 0.66rem; }
+  .league-summary .ls-tile small, .ts-tiles .ls-tile small { font-size: 0.68rem; }
+  .nm-count span, .tc-nums span { font-size: 0.66rem; }
+}
+
+/* ===== Ellenfél-lap + kattintható csapatnevek ===== */
+.team-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.team-link:hover { color: var(--pink-ink); text-decoration: underline; }
+.team-link:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; border-radius: 4px; }
+.gm-team[data-opp] { cursor: pointer; }
+.gm-team[data-opp]:hover .gm-team-name { text-decoration: underline; }
+.gm-team[data-opp]:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 12px; }
+.op-head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 34px; }
+.op-name { font-size: 1.5rem; color: #fff; }
+.op-meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; margin: 0; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.op-meta .fd.gy { background: #57e0a6; }
+.op-meta .fd.hgy { border-color: #57e0a6; }
+.op-meta .fd.v { background: #ff8fb4; }
+.op-meta .fd.hv { border-color: #ff8fb4; }
+.op-overlay .gm-section + .gm-section { margin-top: 26px; }
+.op-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.op-tiles .ls-tile { padding: 16px 8px; }
+.op-tiles .ls-tile strong { font-size: 1.6rem; }
+.op-note { margin: 8px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-align: center; }

@@ -64,10 +64,10 @@
 
   <main>
     <!-- Hero -->
-    <section class="hero" id="hero">
+    <section class="hero hero-compact" id="hero">
       <div class="container hero-inner">
         <img src="assets/logo/logo.jpg" alt="Ice Unicorns kabala – jégkorongozó unikornis" class="hero-logo" onerror="this.style.display='none'" />
-        <span class="eyebrow">🏒 Amatőr jégkorongcsapat · Székesfehérvár 🦄</span>
+        <span class="eyebrow">Amatőr jégkorongcsapat · Székesfehérvár</span>
         <h1 class="hero-title">
           Jégkorong <span class="grad">szeretet</span><br />Székesfehérváron
         </h1>
@@ -80,29 +80,27 @@
           <a href="rolunk.html" class="btn btn-primary">Ismerj meg minket</a>
           <a href="kapcsolat.html" class="btn btn-ghost">Csatlakozz</a>
         </div>
-        <!-- A bajnoksag.js a szezon valódi számaira cseréli, amint van
-             lejátszott meccs; addig ezek a játékos számok látszanak. -->
-        <div class="hero-stats" data-hero-stats>
-          <div><strong>100%</strong><span>Szenvedély</span></div>
-          <div><strong>1</strong><span>MÉNES</span></div>
-          <div><strong>∞</strong><span>Barátság</span></div>
-        </div>
       </div>
     </section>
 
     <!-- Következő meccs – mindkét bajnokságból a legközelebbi.
          Ha nincs kiírt meccs, a szakasz eltűnik (data-hide-if-empty). -->
-    <section class="section" data-league="mind">
+    <section class="section section-snug" data-league="mind">
       <div class="container">
         <div class="next-match" data-next-match data-hide-if-empty></div>
       </div>
     </section>
 
-    <!-- Legutóbbi eredmény – a legfrissebb lejátszott meccsünk bármelyik
-         bajnokságból. Ha még nincs ilyen, a szakasz eltűnik. -->
-    <section class="section section-tight" data-league="mind">
+    <!-- Csapatkártyák – bajnokságonként egy: helyezés, mérleg, mini tabella,
+         legutóbbi eredmény, következő meccs, legjobb pontszerzők. A
+         bajnoksag.js tölti ki (renderTeamCards). -->
+    <section class="section section-snug">
       <div class="container">
-        <div class="last-match" data-last-match></div>
+        <div class="section-head section-head-tight">
+          <span class="kicker">Csapataink</span>
+          <h2>Két bajnokság, egy <span class="grad">Ménes</span></h2>
+        </div>
+        <div class="team-cards" data-team-cards></div>
       </div>
     </section>
 
@@ -115,39 +113,27 @@
         </div>
         <div class="quicklinks">
           <a href="rolunk.html" class="card">
-            <div class="card-icon">🦄</div>
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
             <h3>Rólunk</h3>
             <p>Kik vagyunk, miben hiszünk, és miért szeretünk a jégen lenni.</p>
             <span class="card-arrow">Tovább →</span>
           </a>
-          <a href="munkank.html" class="card">
-            <div class="card-icon">🏒</div>
-            <h3>Munkánk</h3>
-            <p>Mérkőzések, jótékonysági események és közösségépítés.</p>
-            <span class="card-arrow">Tovább →</span>
-          </a>
           <a href="galeria.html" class="card">
-            <div class="card-icon">📸</div>
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
             <h3>Galéria</h3>
             <p>Emlékezetes pillanatok a jégről és azon kívül.</p>
             <span class="card-arrow">Tovább →</span>
           </a>
-          <a href="ob4c.html" class="card">
-            <div class="card-icon">🏆</div>
-            <h3>OB4C</h3>
-            <p>A bajnokság és az OB4C keret egy helyen.</p>
+          <a href="jatek.html" class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/></svg></div>
+            <h3>Játék</h3>
+            <p>Pöccintős hoki a Ménes játékosaival – gép ellen vagy ketten.</p>
             <span class="card-arrow">Tovább →</span>
           </a>
-          <a href="ob4d.html" class="card">
-            <div class="card-icon">🏆</div>
-            <h3>OB4D</h3>
-            <p>A bajnokság és az OB4D keret egy helyen.</p>
-            <span class="card-arrow">Tovább →</span>
-          </a>
-          <a href="kapcsolat.html" class="card">
-            <div class="card-icon">✉️</div>
-            <h3>Kapcsolat</h3>
-            <p>Írj nekünk, vagy csatlakozz a csapathoz!</p>
+          <a href="tamogatas.html" class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+            <h3>Támogatás</h3>
+            <p>Felajánlással vagy visszaváltott palackkal is segíthetsz jégidőhöz jutni.</p>
             <span class="card-arrow">Tovább →</span>
           </a>
         </div>
@@ -158,8 +144,9 @@
   <div id="app-footer"></div>
   <script src="partials.js" defer></script>
   <script src="bajnoksag-adatok.js" defer></script>
-  <!-- a team.js csak a nevek miatt kell: a jegyzőkönyvben a komoly (OB4C)
-       csapatnál a polgári név látszik, nem a becenév -->
+  <!-- a statisztika.js és a team.js a csapatkártyák pontszerzőihez és a
+       nevekhez kell: a komoly (OB4C) csapatnál a polgári név látszik -->
+  <script src="statisztika.js" defer></script>
   <script src="team.js" defer></script>
   <script src="bajnoksag.js" defer></script>
 </body>

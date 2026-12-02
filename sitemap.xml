@@ -11,11 +11,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://iceunicorns.hu/munkank.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://iceunicorns.hu/galeria.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
