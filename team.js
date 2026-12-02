@@ -17,7 +17,9 @@
 //   grip   – ütőfogás: "bal" | "jobb"  (most "–")
 //   sweet  – kedvenc édesség (most "–")
 //   power  – szuperképesség (most "–")
-//   photo  – kép útvonala, pl. "assets/Players/Fankocska.png" (a kis- és nagybetű számít!)  (most üres → 🦄 / mezszám)
+//   photo  – kép útvonala, pl. "assets/Players/Fankocska.png" (a kis- és nagybetű számít!)
+//            Ha üres, 🦄 / mezszám látszik – csak saját, a csapattól kapott fotót használunk,
+//            az MJSZ-es profilképeket nem.
 //   bio    – a bolondos leírás (az eredeti oldalról)
 // Új játékos: csak vegyél fel egy objektumot a megfelelő csapat megfelelő zónájába – a pálya tördel.
 const TEAMS = {
@@ -34,7 +36,6 @@ const TEAMS = {
         label: "Védő",
         players: [
           { nick: "Patkószörny", name: "Merkl Dominik", num: 13, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Patkószörny.png", bio: "Védi a mundér becsületét – a csapat első számú védője." },
-          { nick: "Pöttömke", name: "Erdős Zsuzsanna", num: 9, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Pöttömke.png", bio: "Kis termet, nagy hatás. „Most akkor mi támadunk!”" },
           { nick: "Hópehely", name: "Galaczi Miklós", num: 20, pos: "Védő", alternate: true, grip: "Bal", sweet: "Aranygaluska", power: "–", photo: "", bio: "Ha tehetné még a jégen is biciklivel tekerne" },
           { nick: "Mádi Tamás", name: "Mádi Tamás", num: 1, pos: "Védő", alternate: true, grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Gévai Ádám", name: "Gévai Ádám", num: 6, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
@@ -59,6 +60,8 @@ const TEAMS = {
           { nick: "Visnyei-Beron Cecilia", name: "Visnyei-Beron Cecilia", num: 72, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Kinda Csaba", name: "Kinda Csaba", num: 23, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Fiala Liliána", name: "Fiala Liliána", num: 66, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
+          { nick: "Pöttömke", name: "Erdős Zsuzsanna", num: 9, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Pöttömke.png", bio: "Kis termet, nagy hatás. „Most akkor mi támadunk!”" },
+          { nick: "Kis Balázs", name: "Kis Balázs", num: 2, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
         ],
       },
     ],
@@ -92,8 +95,8 @@ const TEAMS = {
           { nick: "Katonka Péter", name: "Katonka Péter", num: 88, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Katonka_Péter.png", bio: "" }, // TODO: becenév
           { nick: "Maszat", name: "Szymon Wlaszczyk", num: 44, pos: "Védő", grip: "Bal", sweet: "", power: "", photo: "assets/Players/Maszat.png", bio: "A lengyel srác, akivel inkább ne vitatkozz" },
           { nick: "Csobaji Gáspár Áron", name: "Csobaji Gáspár Áron", num: 63, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
-          { nick: "Kovács Péter", name: "Kovács Péter", num: 31, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Wilhelm Viktor", name: "Wilhelm Viktor", num: 98, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
+          { nick: "Patay Péter", name: "Patay Péter", num: 74, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Buborék", name: "Tóth Ádám", num: 81, pos: "Védő", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Tóth_Ádám.png", bio: "" },
         ],
       },
@@ -110,6 +113,7 @@ const TEAMS = {
           { nick: "Varga Attila", name: "Varga Attila", num: 90, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
           { nick: "Nagy Dorina", name: "Nagy Dorina", num: 6, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "assets/Players/Nagy_Dorina.png", bio: "" }, // TODO: becenév
           { nick: "Tobik János", name: "Tobik János", num: 5, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
+          { nick: "Kovács Péter", name: "Kovács Péter", num: 31, pos: "Csatár", grip: "–", sweet: "–", power: "–", photo: "", bio: "" }, // TODO: becenév
         ],
       },
     ],
@@ -233,7 +237,7 @@ function goalieStatsFor(p, leagueKey) {
             <div class="pm-games-list"></div>
           </div>
           <p class="pm-bio"></p>
-          <p class="pm-hint">📊 A statisztikák hamarosan érkeznek!</p>
+          <p class="pm-hint">A statisztikák hamarosan érkeznek!</p>
         </div>
       </div>
     </div>`;
@@ -390,20 +394,35 @@ function goalieStatsFor(p, leagueKey) {
     }
 
     elBio.textContent = komoly && !opts.staff ? "" : p.bio || "";
+    // Saját előzmény-bejegyzés: telefonon a Vissza gomb a kártyát zárja be,
+    // nem az oldalról visz el
+    if (!overlay.classList.contains("open") && history.pushState) {
+      history.pushState({ iuPlayer: true }, "");
+    }
     overlay.classList.add("open");
     document.body.style.overflow = "hidden";
   }
 
-  function closeModal() {
+  // fromPop: a Vissza gomb váltotta ki – az előzmény ilyenkor már visszalépett
+  function closeModal(fromPop) {
+    if (!overlay.classList.contains("open")) return;
     overlay.classList.remove("open");
     document.body.style.overflow = "";
+    if (fromPop !== true && history.state && history.state.iuPlayer) history.back();
   }
 
-  overlay.querySelector(".pm-close").addEventListener("click", closeModal);
+  // A Statisztika fül táblázatából is megnyitható egy játékos kártyája
+  window.IU_openPlayer = (nick) => {
+    const p = zones.reduce((all, z) => all.concat(z.players || []), []).find((x) => x.nick === nick);
+    if (p) openModal(p);
+  };
+
+  overlay.querySelector(".pm-close").addEventListener("click", () => closeModal());
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) closeModal();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
   });
+  window.addEventListener("popstate", () => closeModal(true));
 })();

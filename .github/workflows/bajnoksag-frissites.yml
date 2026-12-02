@@ -36,6 +36,7 @@ jobs:
           cache: npm
 
       - name: Adatok, jegyzőkönyvek és naptár lekérése
+        id: frissites
         env:
           # Mindkettő elhagyható: ha nincs beállítva, a script a
           # jegkorongszovetseg.hu nyilvános kulcsát használja.
@@ -102,6 +103,40 @@ jobs:
           for NUM in $(gh issue list --label frissites-hiba --state open --json number --jq '.[].number'); do
             gh issue close "$NUM" --comment "A frissítés újra sikerült: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           done
+
+      # ---- Hiányzó játékos ----
+      # Ha valaki pályára lépett, de nincs a team.js keretben, a kártyákon nem
+      # látszik a statisztikája. Erről egy issue nyílik (a GitHub e-mailt küld
+      # róla); amíg nyitva van, csak a szövege frissül – nincs újabb e-mail –,
+      # és magától lezárul, amint mindenki bekerült a keretbe.
+      - name: Hiányzó játékos értesítő
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HIANYZO: ${{ steps.frissites.outputs.hianyzo }}
+        run: |
+          gh label create hianyzo-jatekos --color fbca04 \
+            --description "Pályára lépett, de nincs a team.js keretben" --force
+          NUM=$(gh issue list --label hianyzo-jatekos --state open --json number --jq '.[0].number')
+          if [ -z "$HIANYZO" ]; then
+            if [ -n "$NUM" ]; then
+              gh issue close "$NUM" --comment "Már mindenki szerepel a keretben."
+            fi
+            exit 0
+          fi
+          BODY="Ezek a játékosok szerepelnek a jegyzőkönyvekben, de nincsenek a team.js keretben, ezért a kártyákon nem látszik a statisztikájuk:
+
+          $HIANYZO
+
+          Vedd fel őket a team.js megfelelő csapatába (a name mező a polgári nevük legyen). Ez az issue magától lezárul, amint a következő frissítés mindenkit megtalál."
+          if [ -n "$NUM" ]; then
+            gh issue edit "$NUM" --body "$BODY"
+          else
+            gh issue create --label hianyzo-jatekos \
+              --title "Új játékos a jegyzőkönyvben, aki nincs a keretben" \
+              --body "$BODY"
+          fi
 
       # ---- Életben tartás ----
       # A GitHub 60 nap repó-aktivitás nélkül magától kikapcsolja az időzített

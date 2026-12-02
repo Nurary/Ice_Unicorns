@@ -1,34 +1,60 @@
 // ===== Ice Unicorns – Pöccintős hoki (v1) =====
 // Körökre osztott, felülnézetes flick-játék. Gép ellen vagy helyi (hotseat).
-// 5v5 (4 mezőny + fél-automata kapus), 5 gólig, energia + erők.
+// 4v4, kapus nélkül (az üres kaput kell eltalálni), 5 gólig.
 (function () {
   var root = document.getElementById("gameRoot");
   if (!root) return;
 
-  // --- Játékos-keret (valós fotókkal) ---
-  // Teljes választható keret (a nélküli mezszámok helykitöltők – bátran írd át)
-  var FIELD = [
-    { n: "Pitypang", num: 15, f: "Pitypang.png" },
-    { n: "Fecske", num: 14, f: "Fecske.png" },
-    { n: "Villámpatkó", num: 10, f: "VillámPatkó.png" },
-    { n: "Mályvacukor", num: 67, f: "Mályvacukor.png" },
-    { n: "Bolyhospofi", num: 84, f: "Bolyhospofi.png" },
-    { n: "Szikrácska", num: 31, f: "Szikrácska.png" },
-    { n: "Patkószörny", num: 13, f: "Patkószörny.png" },
-    { n: "Pöttömke", num: 9, f: "Pöttömke.png" },
-    { n: "KristályPatkó", num: 87, f: "KristalyPatko.png" },
-    { n: "Maszat", num: 44, f: "Maszat.png" },
-  ];
+  // --- Játékos-keret ---
+  // A team.js keretéből áll össze (a jatek.html tölti be), így aki oda
+  // felkerül, az a játékban is választható – ide nem kell kézzel felvenni.
+  //   n     – a megjelenő név: a becenév, a komoly (OB4C) csapatnál a polgári név
+  //   names – keretenként a megjelenő név (aki mindkettőben játszik, az OB4C
+  //           fülön a polgári nevével látszik, és úgy is lép pályára, ha onnan választod)
+  //   f     – a fotó útvonala; ha nincs, a bábun a mezszám látszik
+  //   teams – melyik keret(ek)ben szerepel (a válogatás szűrőjéhez)
+  // Aki mindkét keretben benne van, egyszer szerepel, az első (OB4D-s) adataival.
+  var TEAM_KEYS = [], TEAM_LABEL = {};
+  var FIELD = (function () {
+    var out = [], byKey = {};
+    if (typeof TEAMS === "undefined") return out;
+    Object.keys(TEAMS).forEach(function (key) {
+      var team = TEAMS[key];
+      TEAM_KEYS.push(key); TEAM_LABEL[key] = team.label || key;
+      (team.zones || []).forEach(function (z) {
+        (z.players || []).forEach(function (p) {
+          var id = p.name || p.nick;
+          var shown = team.komoly && p.name ? p.name : p.nick;
+          if (byKey[id]) { byKey[id].teams.push(key); byKey[id].names[key] = shown; return; }
+          var e = { n: shown, num: p.num, f: p.photo || "", teams: [key], names: {} };
+          e.names[key] = shown;
+          byKey[id] = e; out.push(e);
+        });
+      });
+    });
+    return out;
+  })();
   var imgCache = {};
   function imgFor(f) {
     if (!f) return null;
     if (imgCache[f]) return imgCache[f];
     var im = new Image();
-    im.src = "assets/Players/" + f;
+    im.src = f;
     imgCache[f] = im;
     return im;
   }
   FIELD.forEach(function (p) { imgFor(p.f); });
+  function numTxt(p) { return p.num != null ? "#" + p.num : "🦄"; }
+
+  // --- Mentett adatok (mérleg, nehézség) – privát módban sem dőlhet el ---
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var DIFFS = [
+    { k: "konnyu", t: "Könnyű", noise: 0.55 },
+    { k: "kozepes", t: "Közepes", noise: 0.26 },
+    { k: "nehez", t: "Nehéz", noise: 0.1 },
+  ];
+  function diffOf(k) { for (var i = 0; i < DIFFS.length; i++) if (DIFFS[i].k === k) return DIFFS[i]; return DIFFS[1]; }
 
   // --- Pálya méretek (logikai) ---
   var W = 520, H = 760, PAD = 16;
@@ -42,7 +68,7 @@
   var st = {};
   function resetState() {
     st = {
-      mode: "menu", vsCPU: true, diff: "közepes",
+      mode: "menu", vsCPU: true, diff: diffOf(load("iu_hockey_diff")).k, filter: TEAM_KEYS[0] || "",
       pickA: [], pickB: [], turn: "A", scoreA: 0, scoreB: 0,
       bodies: [], puck: null, sim: false, goal: null, touched: false,
       aim: null, raf: 0,
@@ -53,9 +79,33 @@
   // ================= UI KÉPERNYŐK =================
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
+  // Szűrő-/választógombok sora (nehézség, keret)
+  function chips(items, current, onPick) {
+    var row = el("div", "g-chips");
+    items.forEach(function (it) {
+      var b = el("button", "g-chip" + (it.k === current ? " on" : ""), it.t);
+      b.type = "button";
+      b.onclick = function () {
+        Array.prototype.forEach.call(row.children, function (c) { c.classList.remove("on"); });
+        b.classList.add("on");
+        onPick(it.k);
+      };
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function recordText() {
+    var w = +load("iu_hockey_w") || 0, l = +load("iu_hockey_l") || 0, best = +load("iu_hockey_best") || 0;
+    if (!w && !l) return "Még nem játszottál a gép ellen – hajrá! 🦄";
+    return "Mérleged a gép ellen: " + w + " győzelem – " + l + " vereség" + (best > 1 ? " · leghosszabb széria: " + best : "");
+  }
+
   function showMenu() {
     stopLoop();
+    st.mode = "menu";
     root.innerHTML = "";
+    if (!FIELD.length) { root.appendChild(el("p", "g-note", "A játék most nem tölthető be – próbáld újra később!")); return; }
     var box = el("div", "g-panel");
     box.appendChild(el("h2", "g-h", "Válassz módot"));
     var modes = el("div", "g-modes");
@@ -70,8 +120,9 @@
       modes.appendChild(b);
     });
     box.appendChild(modes);
-    var rec = el("p", "g-note", "Rekord ellened a gép ellen: legtöbb gól egy meccsen: " + (localStorage.iu_hockey_rec || 0));
-    box.appendChild(rec);
+    box.appendChild(el("p", "g-note", "A gép szintje:"));
+    box.appendChild(chips(DIFFS, st.diff, function (k) { st.diff = k; save("iu_hockey_diff", k); }));
+    box.appendChild(el("p", "g-note", recordText()));
     root.appendChild(box);
   }
 
@@ -85,23 +136,51 @@
     box.appendChild(el("p", "g-note", "Válassz 4 játékost. Kapus nincs – az üres kaput kell eltalálni!" + (st.vsCPU ? " Az ellenfél a maradékból áll fel." : "")));
     var grid = el("div", "g-picks");
     var excluded = (!isA && !st.vsCPU) ? st.pickA : [];
-    FIELD.forEach(function (p, i) {
-      if (excluded.indexOf(i) >= 0) return;
-      var b = el("button", "g-pick");
-      b.innerHTML = '<span class="g-face" style="background-image:url(assets/Players/' + p.f + ')"></span><span class="g-pn">' + p.n + '</span><span class="g-pnum">#' + p.num + "</span>";
-      b.onclick = function () {
-        var idx = pick.indexOf(i);
-        if (idx >= 0) { pick.splice(idx, 1); b.classList.remove("sel"); }
-        else if (pick.length < 4) { pick.push(i); b.classList.add("sel"); }
-        start.disabled = pick.length !== 4;
-        cnt.textContent = pick.length + " / 4 kiválasztva";
-      };
-      grid.appendChild(b);
-    });
+    // A rács az épp szűrt keretet mutatja (fotósok elöl); a kiválasztás
+    // keretváltáskor is megmarad, így vegyes csapat is összeállítható.
+    function fillGrid() {
+      grid.innerHTML = "";
+      var list = [];
+      FIELD.forEach(function (p, i) {
+        if (excluded.indexOf(i) >= 0) return;
+        if (st.filter && p.teams.indexOf(st.filter) < 0) return;
+        list.push(i);
+      });
+      list.sort(function (a, b) { return (FIELD[a].f ? 0 : 1) - (FIELD[b].f ? 0 : 1) || a - b; });
+      list.forEach(function (i) {
+        var p = FIELD[i];
+        var b = el("button", "g-pick" + (pick.indexOf(i) >= 0 ? " sel" : ""));
+        b.type = "button";
+        var face = el("span", "g-face" + (p.f ? "" : " g-face-num"), p.f ? "" : numTxt(p));
+        if (p.f) face.style.backgroundImage = 'url("' + encodeURI(p.f) + '")';
+        b.appendChild(face);
+        var shown = p.names[st.filter] || p.n;
+        b.appendChild(el("span", "g-pn", shown));
+        b.appendChild(el("span", "g-pnum", numTxt(p)));
+        b.onclick = function () {
+          var idx = pick.indexOf(i);
+          if (idx >= 0) { pick.splice(idx, 1); b.classList.remove("sel"); }
+          else if (pick.length < 4) { pick.push(i); b.classList.add("sel"); p.n = shown; }
+          start.disabled = pick.length !== 4;
+          cnt.textContent = pick.length + " / 4";
+        };
+        grid.appendChild(b);
+      });
+    }
+    if (TEAM_KEYS.length > 1) {
+      box.appendChild(chips(
+        TEAM_KEYS.map(function (k) { return { k: k, t: TEAM_LABEL[k] }; }),
+        st.filter,
+        function (k) { st.filter = k; fillGrid(); }
+      ));
+    }
+    fillGrid();
     box.appendChild(grid);
-    var cnt = el("p", "g-note", "0 / 4 kiválasztva");
-    box.appendChild(cnt);
-    var row = el("div", "g-row");
+    // A gombsor alul tapad: hosszú játékoslistánál se kelljen a végére
+    // görgetni az indításhoz; középen a kiválasztottak száma.
+    var cnt = el("span", "g-count", "0 / 4");
+    cnt.title = "Kiválasztott játékosok";
+    var row = el("div", "g-row g-actions");
     var back = el("button", "btn btn-ghost", "Vissza");
     back.onclick = function () { if (isA) showMenu(); else showSelect("A"); };
     var nextLocal = isA && !st.vsCPU;
@@ -112,7 +191,7 @@
       else { st.pickB = pick.slice(); }
       setupMatch();
     };
-    row.appendChild(back); row.appendChild(start);
+    row.appendChild(back); row.appendChild(cnt); row.appendChild(start);
     box.appendChild(row);
     root.appendChild(box);
   }
@@ -132,19 +211,42 @@
     ctx = cv.getContext("2d");
     elTip = el("p", "g-tip", "Húzd vissza az egyik játékosodat, és engedd el!");
     wrap.appendChild(elTip);
+    // Meccs közben is ki lehessen lépni vagy újrakezdeni
+    var row = el("div", "g-row g-row-small");
+    var again = el("button", "btn btn-ghost", "↺ Újrakezdés");
+    again.type = "button";
+    again.onclick = function () { setupMatch(); };
+    var menu = el("button", "btn btn-ghost", "Menü");
+    menu.type = "button";
+    menu.onclick = showMenu;
+    row.appendChild(again); row.appendChild(menu);
+    wrap.appendChild(row);
     root.appendChild(wrap);
     bindInput();
     updHud();
-    loop();
+    // A pálya a fejléc alatt kezdődik – telefonon enélkül görgetni kellene
+    if (wrap.scrollIntoView) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    lastTs = 0; acc = 0; simFrames = 0; flash = null;
+    st.raf = requestAnimationFrame(loop);
   }
 
   function showResult() {
     stopLoop();
+    st.mode = "result";
     var youWin = st.scoreA > st.scoreB;
-    if (st.vsCPU && st.scoreA > (+localStorage.iu_hockey_rec || 0)) localStorage.iu_hockey_rec = st.scoreA;
+    if (st.vsCPU) {
+      // Mérleg és győzelmi széria a gép ellen
+      var streak = youWin ? (+load("iu_hockey_streak") || 0) + 1 : 0;
+      save(youWin ? "iu_hockey_w" : "iu_hockey_l", (+load(youWin ? "iu_hockey_w" : "iu_hockey_l") || 0) + 1);
+      save("iu_hockey_streak", streak);
+      if (streak > (+load("iu_hockey_best") || 0)) save("iu_hockey_best", streak);
+    }
     root.innerHTML = "";
     var box = el("div", "g-panel");
-    box.appendChild(el("h2", "g-h", youWin ? "Nyertél! 🏆🦄" : "Vereség 🥲"));
+    var title = st.vsCPU
+      ? (youWin ? "Nyertél! 🏆🦄" : "Vereség 🥲")
+      : (youWin ? "🦄 A Ménes nyert! 🏆" : "💙 A Kék csapat nyert! 🏆");
+    box.appendChild(el("h2", "g-h", title));
     box.appendChild(el("div", "g-bigscore", st.aName + " " + st.scoreA + " – " + st.scoreB + " " + st.bName));
     var row = el("div", "g-row");
     var again = el("button", "btn btn-primary", "Új meccs");
@@ -153,17 +255,22 @@
     menu.onclick = showMenu;
     row.appendChild(again); row.appendChild(menu);
     box.appendChild(row);
+    if (st.vsCPU) box.appendChild(el("p", "g-note", recordText()));
     root.appendChild(box);
   }
 
   // ================= MECCS FELÁLLÍTÁS =================
   function setupMatch() {
+    stopLoop(); // újrakezdésnél ne fusson két ciklus egyszerre
     st.scoreA = 0; st.scoreB = 0;
     var a = st.pickA.map(function (i) { return FIELD[i]; });
     var b;
     if (st.vsCPU) {
       var rest = FIELD.filter(function (p, i) { return st.pickA.indexOf(i) < 0; });
-      shuffle(rest); b = rest.slice(0, 4);
+      // véletlen négyes, de akinek van fotója, az előnyt élvez (szebb a pályán)
+      shuffle(rest);
+      rest.sort(function (x, y) { return (x.f ? 0 : 1) - (y.f ? 0 : 1); });
+      b = rest.slice(0, 4);
     } else {
       b = st.pickB.map(function (i) { return FIELD[i]; });
     }
@@ -327,7 +434,7 @@
     if (st.goal) return;
     st.goal = team;
     var t = st.lastTouch;
-    st.goalScorer = t ? { name: t.player.n, num: t.player.num, img: t.img, own: t.team !== team } : null;
+    st.goalScorer = t ? { name: t.player.n, numTxt: numTxt(t.player), img: t.img, own: t.team !== team } : null;
     st.puck.vx = 0; st.puck.vy = 0;
     if (team === "A") st.scoreA++; else st.scoreB++;
   }
@@ -339,15 +446,15 @@
       var conceded = st.goal === "A" ? "B" : "A";
       var done = st.scoreA >= 5 || st.scoreB >= 5;
       var g = st.goal; st.goal = null;
-      flash = { t: 120, col: g === "A" ? PINK : BLUE, forA: g === "A", scorer: st.goalScorer };
-      if (done) { setTimeout(showResult, 900); return; }
+      flash = { until: performance.now() + 2000, col: g === "A" ? PINK : BLUE, forA: g === "A", scorer: st.goalScorer };
+      if (done) { later(showResult, 900); return; }
       formation();
       st.turn = conceded;
     } else {
       st.turn = st.turn === "A" ? "B" : "A";
     }
     updHud();
-    if (st.turn === "B" && st.vsCPU) setTimeout(cpuMove, 620);
+    if (st.turn === "B" && st.vsCPU) later(cpuMove, 620);
   }
 
   // ================= GÉP =================
@@ -368,8 +475,8 @@
     var aimX = puck.x + (goal.x - puck.x) * 0.25;
     var aimY = puck.y + (goal.y - puck.y) * 0.22;
     var ang = Math.atan2(aimY - best.y, aimX - best.x);
-    var noise = st.diff === "nehéz" ? 0.12 : 0.26;
-    ang += (Math.random() - 0.5) * noise;
+    // minél könnyebb a szint, annál pontatlanabbul céloz
+    ang += (Math.random() - 0.5) * diffOf(st.diff).noise;
     var speed = 17 + Math.random() * 5;
     best.vx = Math.cos(ang) * speed; best.vy = Math.sin(ang) * speed;
     st.activePiece = best; st.sim = true; updHud();
@@ -377,18 +484,35 @@
 
   // ================= RAJZ + LOOP =================
   var flash = null, simFrames = 0;
-  function loop() {
+  // A fizika rögzített, 60 lépés/mp ütemben fut, a kijelző frissítésétől
+  // függetlenül – különben egy 120 Hz-es telefonon kétszer olyan gyors lenne.
+  var STEP = 1000 / 60, lastTs = 0, acc = 0;
+  function loop(ts) {
     if (st.mode !== "play") return;
     try {
-      if (st.sim) {
-        physics(); simFrames++;
-        if (!moving() || st.goal || simFrames > 300) { simFrames = 0; endTurn(); }
-      } else simFrames = 0;
+      if (!lastTs) lastTs = ts;
+      acc += Math.min(ts - lastTs, 100); // háttérből visszatérve ne pörögjön előre
+      lastTs = ts;
+      while (acc >= STEP) {
+        acc -= STEP;
+        if (st.sim) {
+          physics(); simFrames++;
+          if (!moving() || st.goal || simFrames > 300) { simFrames = 0; endTurn(); }
+        } else simFrames = 0;
+      }
       draw();
     } catch (err) { console.error("LOOP hiba:", err); }
-    st.raf = requestAnimationFrame(loop);
+    if (st.mode === "play") st.raf = requestAnimationFrame(loop);
   }
-  function stopLoop() { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.mode = st.mode === "play" ? st.mode : st.mode; }
+  // Késleltetett lépések (gép köre, eredményképernyő) – kilépéskor vagy
+  // újrakezdéskor törölni kell őket, különben a régi meccsből szólnának bele.
+  var timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function stopLoop() {
+    if (st.raf) cancelAnimationFrame(st.raf);
+    st.raf = 0;
+    timers.forEach(clearTimeout); timers = [];
+  }
 
   function dot(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
   function draw() {
@@ -438,23 +562,23 @@
       ctx.fillStyle = pct > 0.85 ? "#e11d48" : GOLD; ctx.fillRect(bx, by, bw * pct, 7);
       ctx.strokeStyle = NAVY; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, 7);
     }
-    if (flash && flash.t > 0) {
-      flash.t--;
+    if (flash && performance.now() >= flash.until) flash = null;
+    if (flash) {
       var cw = 330, ch = 104, cx0 = W / 2 - cw / 2, cy0 = H / 2 - 160;
       ctx.globalAlpha = 0.97; ctx.fillStyle = "#fff"; roundRect(cx0, cy0, cw, ch, 22); ctx.fill();
       ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = flash.col; roundRect(cx0, cy0, cw, ch, 22); ctx.stroke();
       var sc = flash.scorer, pcx = cx0 + 56, pcy = cy0 + ch / 2, pr2 = 36;
       ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, pr2, 0, 7); ctx.closePath(); ctx.fillStyle = "#eef2fa"; ctx.fill();
       if (sc && sc.img && sc.img.complete && sc.img.naturalWidth) { ctx.clip(); ctx.drawImage(sc.img, pcx - pr2, pcy - pr2, pr2 * 2, pr2 * 2); }
-      else { ctx.fillStyle = flash.col; ctx.font = "700 20px 'Baloo 2',sans-serif"; ctx.textAlign = "center"; ctx.fillText(sc ? "#" + sc.num : "🦄", pcx, pcy + 7); }
+      else { ctx.fillStyle = flash.col; ctx.font = "700 20px 'Baloo 2',sans-serif"; ctx.textAlign = "center"; ctx.fillText(sc ? sc.numTxt : "🦄", pcx, pcy + 7); }
       ctx.restore();
       ctx.lineWidth = 4; ctx.strokeStyle = flash.col; ctx.beginPath(); ctx.arc(pcx, pcy, pr2, 0, 7); ctx.stroke();
       ctx.textAlign = "left";
       ctx.fillStyle = flash.col; ctx.font = "800 26px 'Baloo 2',sans-serif";
       ctx.fillText(sc && sc.own ? "ÖNGÓL! 😬" : (flash.forA ? "GÓÓÓL! 🦄" : "GÓÓÓL!"), cx0 + 106, cy0 + 46);
       ctx.fillStyle = NAVY; ctx.font = "700 18px 'Baloo 2',sans-serif";
-      ctx.fillText(sc ? sc.name + "  #" + sc.num : (flash.forA ? "Ménes" : st.bName), cx0 + 106, cy0 + 76);
-      if (flash.t <= 0) flash = null;
+      // a 4. paraméter összenyomja a hosszú (polgári) neveket, hogy kiférjenek
+      ctx.fillText(sc ? sc.name + "  " + sc.numTxt : (flash.forA ? "Ménes" : st.bName), cx0 + 106, cy0 + 76, cw - 120);
     }
   }
   function drawNet(top) {
@@ -482,7 +606,7 @@
     ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.closePath();
     ctx.fillStyle = "#fff"; ctx.fill();
     if (b.img && b.img.complete && b.img.naturalWidth) { ctx.clip(); ctx.drawImage(b.img, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); }
-    else { ctx.fillStyle = b.role === "goalie" ? "#dfe4ef" : col; ctx.fill(); ctx.fillStyle = b.role === "goalie" ? NAVY : "#fff"; ctx.textAlign = "center"; ctx.font = "700 15px 'Baloo 2',sans-serif"; ctx.fillText("#" + b.player.num, b.x, b.y + 5); }
+    else { ctx.fillStyle = b.role === "goalie" ? "#dfe4ef" : col; ctx.fill(); ctx.fillStyle = b.role === "goalie" ? NAVY : "#fff"; ctx.textAlign = "center"; ctx.font = "700 15px 'Baloo 2',sans-serif"; ctx.fillText(numTxt(b.player), b.x, b.y + 5); }
     ctx.restore();
     ctx.lineWidth = 4.5; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 3, 0, 7); ctx.stroke();
