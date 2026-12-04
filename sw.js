@@ -95,6 +95,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // A videók Range-kérésekkel jönnek – azokat nem tároljuk
   if (request.headers.has("range")) return;
+  // A helyi gólvideók (videok/) csak a gépen vannak – a cache-be se kerüljenek
+  if (url.pathname.startsWith("/videok/")) return;
 
   event.respondWith(IMAGE.test(url.pathname) ? cacheFirst(event) : networkFirst(request));
 });

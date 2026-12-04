@@ -66,8 +66,8 @@ const TEAMS = {
       },
     ],
     staff: [
-      { nick: "Árpi bácsi", name: "Sofron Árpád", icon: "🏒", pos: "Edző", photo: "assets/Players/Sofron_Árpád.png", bio: "A jég melletti higgadt fej." },
-      { nick: "Merkl Áron", name: "Merkl Áron", icon: "🏒", pos: "Edző", photo: "assets/Players/Merkl_Áron.png", bio: "Tapasztalata több, mint a játékosoké összesen." },
+      { nick: "Árpi bácsi", name: "Sofron Árpád", icon: "uto", pos: "Edző", photo: "assets/Players/Sofron_Árpád.png", bio: "A jég melletti higgadt fej." },
+      { nick: "Merkl Áron", name: "Merkl Áron", icon: "uto", pos: "Edző", photo: "assets/Players/Merkl_Áron.png", bio: "Tapasztalata több, mint a játékosoké összesen." },
     ],
   },
 
@@ -159,11 +159,11 @@ function goalieStatsFor(p, leagueKey) {
     if (opts.staff) {
       puck = p.photo
         ? `<span class="puck has-photo"><img src="${p.photo}" alt="${p.nick}" loading="lazy" decoding="async">${badge}</span>`
-        : `<span class="puck">${p.icon || "🦄"}${badge}</span>`;
+        : `<span class="puck">${ikon(p.icon || "szarv")}${badge}</span>`;
     } else if (p.photo) {
       puck = `<span class="puck has-photo"><img src="${p.photo}" alt="${shown(p)}" loading="lazy" decoding="async">${p.num != null ? `<span class="num">${p.num}</span>` : ""}${badge}</span>`;
     } else {
-      puck = `<span class="puck">${p.num != null ? p.num : "🦄"}${badge}</span>`;
+      puck = `<span class="puck">${p.num != null ? p.num : ikon("szarv")}${badge}</span>`;
     }
     btn.innerHTML =
       puck +
@@ -201,7 +201,7 @@ function goalieStatsFor(p, leagueKey) {
   } else {
     const empty = document.createElement("p");
     empty.className = "rink-empty";
-    empty.textContent = `Az ${team.label} keret hamarosan érkezik! 🦄`;
+    empty.innerHTML = `${ikon("szarv", "ik-empty")}<span>Az ${team.label} keret hamarosan érkezik!</span>`;
     rinkZones.appendChild(empty);
   }
 
@@ -237,7 +237,7 @@ function goalieStatsFor(p, leagueKey) {
             <div class="pm-games-list"></div>
           </div>
           <p class="pm-bio"></p>
-          <p class="pm-hint">A statisztikák hamarosan érkeznek!</p>
+          <p class="pm-hint">${ikon("grafikon")} A statisztikák hamarosan érkeznek!</p>
         </div>
       </div>
     </div>`;
@@ -265,35 +265,41 @@ function goalieStatsFor(p, leagueKey) {
   }
 
   // Egy gól-/védésvideó linkje – amíg nincs clips adat, ez sose fut le
-  function clipLink(c) {
-    const isSave = c.type === "vedes";
-    const icon = isSave ? "🧤" : "🥅";
-    const title = (isSave ? "Védés" : "Gól") + (c.time ? " – " + c.time : "") + (c.note ? " (" + c.note + ")" : "");
-    return `<a class="pmg-clip" href="${c.url}" target="_blank" rel="noopener" title="${title}">${icon}${c.time ? " " + c.time : ""}</a>`;
+  function clipLink(c, nick) {
+    return typeof Klip !== "undefined" ? Klip.gomb(c, "pmg-clip", nick) : "";
   }
 
   // Egy meccssor: dátum, ellenfél, eredmény, a játékos aznapi statja,
   // és – ha van hozzá felvéve – a gól-/védésvideó linkje.
+  // Kapus egy meccsen: védési % nagyban, alatta „védés / lövés” és a kapott gól,
+  // kapott gól nélküli meccsen „SO” jelvény.
+  function gkStat(gk) {
+    const ga = gk.ga ?? 0;
+    const sv = typeof gk.sv === "number" ? gk.sv : null;
+    const shots = sv !== null ? sv + ga : 0;
+    const pct = shots ? ((sv / shots) * 100).toFixed(1) + "%" : "–";
+    const cls = !shots ? "" : sv / shots >= 0.9 ? " is-good" : sv / shots < 0.85 ? " is-low" : "";
+    const sub = sv !== null ? `${sv}/${shots} véd · ${ga} KG` : `${ga} KG`;
+    return `<span class="pmg-gk${cls}"><b>${pct}${ga === 0 && gk.min ? '<i title="Kapott gól nélkül (shutout)">SO</i>' : ""}</b><small>${sub}</small></span>`;
+  }
+
   function gameRow(row, isGoalie, nick) {
     const g = row.game;
     const line = row.line;
     const result = typeof g.us === "number" && typeof g.them === "number" ? `${g.us}–${g.them}` : "–";
-    const statText = isGoalie
-      ? `${line.ga ?? 0} KG` + (typeof line.sv === "number" ? ` · ${line.sv} véd` : "")
-      : `${line.g ?? 0} G · ${line.a ?? 0} A`;
-    const clips = (g.clips || []).filter((c) => c.player === nick);
+    const statText = isGoalie && row.gk ? gkStat(row.gk) : `${line.g ?? 0} G · ${line.a ?? 0} A`;
+    const clips = (g.clips || []).filter((c) => c.player === nick || (c.assists || []).includes(nick));
     const clipsHtml = clips.length
-      ? `<div class="pmg-clips">${clips.map(clipLink).join("")}</div>`
+      ? `<span class="pmg-clips">${clips.map((c) => clipLink(c, nick)).join("")}</span>`
       : "";
     return `
       <div class="pmg-row">
         <div class="pmg-date">${fmtGameDate(g.date)}</div>
         <div class="pmg-info">
           <span class="pmg-opp">${g.home ? "" : "@ "}${g.opponent}</span>
-          <span class="pmg-meta">${g.home ? "hazai" : "idegenben"} · ${result}</span>
+          <span class="pmg-meta">${g.home ? "hazai" : "idegenben"} · ${result}${clipsHtml}</span>
         </div>
         <div class="pmg-stat">${statText}</div>
-        ${clipsHtml}
       </div>`;
   }
 
@@ -316,29 +322,31 @@ function goalieStatsFor(p, leagueKey) {
     SO: ["SO", "Kapott gól nélküli mérkőzés"],
   };
 
-  function addTag(text) {
+  function addTag(text, ik) {
     const t = document.createElement("span");
     t.className = "pm-tag";
-    t.textContent = text;
+    if (ik) t.innerHTML = ikon(ik) + " ";
+    t.append(text);
     elMeta.appendChild(t);
   }
 
   function openModal(p, opts = {}) {
-    // Photo (fallback: 🦄 / stáb ikon)
+    // Photo (fallback: unikornisszarv / stáb ikon)
     pmPhoto.innerHTML = p.photo
       ? `<img src="${p.photo}" alt="${shown(p)}" loading="lazy" decoding="async">`
       : opts.staff
-      ? p.icon || "🦄"
+      ? ikon(p.icon || "szarv", "ik-photo")
       : komoly && p.num != null
       ? "#" + p.num
-      : "🦄";
+      : ikon("szarv", "ik-photo");
 
     elNum.textContent = opts.staff || p.num == null ? "" : "#" + p.num;
 
     // Unikornis név (cím) + civil (polgári) név külön sorban
     const civil = (p.name || "").trim();
     elName.textContent = shown(p);
-    elCivil.textContent = civil ? "🪪 " + civil : "🪪 Polgári név: –";
+    elCivil.innerHTML = ikon("nevjegy") + " ";
+    elCivil.append(civil || "Polgári név: –");
     // Ha a cím már a polgári név (komoly csapat, vagy nincs becenév), nem
     // kell még egyszer kiírni
     elCivil.style.display = civil && (komoly || civil === shown(p)) ? "none" : "";
@@ -353,9 +361,9 @@ function goalieStatsFor(p, leagueKey) {
       if (komoly) {
         addTag("Ütőfogás: " + (p.grip || "–"));
       } else {
-        addTag("🏒 Ütőfogás: " + (p.grip || "–"));
-        addTag("🍩 Kedvenc édesség: " + (p.sweet || "–"));
-        addTag("✨ Szuperképesség: " + (p.power || "–"));
+        addTag("Ütőfogás: " + (p.grip || "–"), "uto");
+        addTag("Kedvenc édesség: " + (p.sweet || "–"), "fank");
+        addTag("Szuperképesség: " + (p.power || "–"), "csillam");
       }
     }
 
