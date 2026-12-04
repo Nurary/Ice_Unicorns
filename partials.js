@@ -1,4 +1,9 @@
 // Shared header/footer + behaviors for all pages.
+
+// Saját ikonok (assets/ikonok.svg) az emojik helyett: ikon("kupa"), ikon("erem", "bronz")
+function ikon(nev, cls) {
+  return `<svg class="ik${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="assets/ikonok.svg#${nev}"/></svg>`;
+}
 (function () {
   // ===== Beállítások =====
   //

@@ -9,7 +9,8 @@
     "galeria": "node scripts/galeria-manifest.mjs",
     "oldalak": "node scripts/oldalak-generalasa.mjs",
     "ellenorzes": "node scripts/ellenorzes.mjs",
-    "szerver": "node scripts/szerver.mjs"
+    "szerver": "node scripts/szerver.mjs",
+    "videok": "node scripts/videok-feltoltese.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

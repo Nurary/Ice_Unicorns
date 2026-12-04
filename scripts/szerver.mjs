@@ -36,6 +36,7 @@ const TYPES = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".ico": "image/x-icon",
+  ".mp4": "video/mp4",
 };
 
 async function resolve(urlPath) {
@@ -56,10 +57,30 @@ createServer(async (req, res) => {
   try {
     if (!file) throw new Error("404");
     const body = await readFile(file);
-    res.writeHead(200, {
-      "Content-Type": TYPES[extname(file).toLowerCase()] || "application/octet-stream",
-      "Cache-Control": "no-cache",
-    });
+    const type = TYPES[extname(file).toLowerCase()] || "application/octet-stream";
+    // Videóknál a böngésző darabokban (Range) kéri a fájlt – enélkül nem
+    // lehet beletekerni, a Safari pedig le sem játssza.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (range && (range[1] || range[2])) {
+      const size = body.length;
+      let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+      start = Math.max(0, start);
+      end = Math.min(end, size - 1);
+      if (start > end) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` });
+        return res.end();
+      }
+      res.writeHead(206, {
+        "Content-Type": type,
+        "Content-Range": `bytes ${start}-${end}/${size}`,
+        "Accept-Ranges": "bytes",
+        "Content-Length": end - start + 1,
+        "Cache-Control": "no-cache",
+      });
+      return res.end(body.subarray(start, end + 1));
+    }
+    res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "no-cache" });
     res.end(body);
   } catch {
     const body = await readFile(join(ROOT, "404.html")).catch(() => "404");
