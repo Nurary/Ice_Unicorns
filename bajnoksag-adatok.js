@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-03T21:12:28.031Z
+// Utolsó frissítés: 2026-12-04T21:09:58.368Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1561,6 +1561,7 @@ window.LEAGUES = {
       {
         "date": "2026-12-13",
         "group": "B",
+        "time": "15:30",
         "home": "FTC-Telekom",
         "away": "Séra Team"
       },
@@ -1570,12 +1571,6 @@ window.LEAGUES = {
         "time": "20:15",
         "home": "Újpesti Ragadozók",
         "away": "ESMTK Jégtörők"
-      },
-      {
-        "date": "2027-01-10",
-        "group": "A",
-        "home": "Kárpáti Farkasok",
-        "away": "ESMTK Jégpárducok"
       },
       {
         "date": "2027-01-10",
@@ -1606,6 +1601,13 @@ window.LEAGUES = {
         "group": "B",
         "home": "Séra Team",
         "away": "Újpesti Ragadozók"
+      },
+      {
+        "date": "2027-01-10",
+        "group": "A",
+        "time": "13:45",
+        "home": "Kárpáti Farkasok",
+        "away": "ESMTK Jégpárducok"
       },
       {
         "date": "2027-01-24",
@@ -3154,8 +3156,8 @@ window.GAME_STATS = [
         "pm": 0
       },
       "Pintér Mátyás": {
-        "g": 1,
-        "a": 1,
+        "g": 0,
+        "a": 2,
         "pim": 0,
         "pm": 1
       },
@@ -3172,10 +3174,10 @@ window.GAME_STATS = [
         "pm": 1
       },
       "László Zoltán": {
-        "g": 0,
-        "a": 0,
+        "g": 1,
+        "a": 1,
         "pim": 0,
-        "pm": 0
+        "pm": 1
       },
       "Katonka Péter": {
         "g": 0,
@@ -3569,7 +3571,8 @@ window.GAME_STATS = [
           4
         ],
         "a": [
-          "Pintér Mátyás"
+          "Pintér Mátyás",
+          "László Zoltán"
         ],
         "adv": "+1"
       },
@@ -3606,11 +3609,14 @@ window.GAME_STATS = [
         "t": "40:29",
         "kind": "gol",
         "us": true,
-        "who": "Pintér Mátyás",
-        "num": 95,
+        "who": "László Zoltán",
+        "num": 14,
         "score": [
           4,
           5
+        ],
+        "a": [
+          "Pintér Mátyás"
         ]
       },
       {
@@ -5263,4 +5269,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-03T21:12:28.031Z";
+window.LEAGUES_FRISSITVE = "2026-12-04T21:09:58.368Z";
