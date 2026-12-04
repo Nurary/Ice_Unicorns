@@ -319,8 +319,6 @@ h2 .grad { background: none; -webkit-background-clip: border-box; background-cli
 /* Hero */
 .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding-top: 90px; }
 .hero-inner { text-align: center; max-width: 840px; }
-.hero-logo { width: clamp(170px, 26vw, 250px); height: auto; margin: 0 auto 8px; border-radius: 28px; box-shadow: 0 18px 40px -14px rgba(27,36,80,0.45); animation: bobble 4s var(--ease) infinite alternate; }
-@keyframes bobble { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-12px) rotate(1.5deg); } }
 .eyebrow { display: inline-block; padding: 8px 18px; background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.4); border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--on-pink); margin-bottom: 22px; }
 .hero-title { font-size: clamp(2.7rem, 7.5vw, 5.2rem); font-weight: 800; letter-spacing: -0.01em; color: var(--on-pink); text-shadow: 0 4px 18px rgba(27,36,80,0.25); }
 /* Telefonon a „Székesfehérváron” egy szóként nem fért ki a 2.7rem-es alsó határral */
@@ -1181,7 +1179,20 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 
 /* ===== Kezdőlap: tömör fejléc + csapatkártyák ===== */
 .hero.hero-compact { min-height: 0; padding: 116px 0 34px; }
-.hero-compact .hero-logo { width: clamp(104px, 15vw, 140px); border-radius: 22px; margin-bottom: 14px; }
+/* Kezdőlap: a kabala nagyban, halvány vízjelként a hero jobb sarkában, a
+   széléről kilógva – mint egy mezre nyomott minta. Szürkeárnyalatosan,
+   „luminosity” keveréssel kerül a háttérre, így felveszi annak színét
+   (sötétben kék, világosban rózsaszín); alul elhalványul, hogy a hero alján ne
+   legyen éles vágás. A kép eleve döntött (assets/logo/kabala-dontott.png). */
+.hero.hero-compact.hero-vizjeles { padding: 150px 0 72px; }
+.hero-vizjeles { overflow: hidden; isolation: isolate; --vizjel: 0.16; }
+.hero-vizjeles::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("assets/logo/kabala-dontott.png") right -5vw top 70px / clamp(320px, 46vw, 620px) auto no-repeat; filter: grayscale(1) contrast(1.2); mix-blend-mode: luminosity; opacity: var(--vizjel); -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%); mask-image: linear-gradient(to bottom, #000 55%, transparent 98%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-vizjeles { --vizjel: 0.13; } }
+:root[data-theme="dark"] .hero-vizjeles { --vizjel: 0.13; }
+@media (max-width: 640px) {
+  .hero.hero-compact.hero-vizjeles { padding: 112px 0 48px; }
+  .hero-vizjeles::before { background-size: 290px auto; background-position: right -120px top 46%; opacity: calc(var(--vizjel) * 0.7); }
+}
 .hero-compact .eyebrow { margin-bottom: 14px; }
 .hero-compact .hero-title { font-size: clamp(2.2rem, 5.4vw, 3.7rem); }
 .hero-compact .hero-lead { margin-top: 14px; font-size: 1.06rem; }
@@ -1190,7 +1201,6 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 /* Telefonon még tömörebb, hogy a következő meccs már az első képernyőn kezdődjön */
 @media (max-width: 560px) {
   .hero.hero-compact { padding: 92px 0 22px; }
-  .hero-compact .hero-logo { width: 84px; border-radius: 18px; margin-bottom: 10px; }
   .hero-compact .eyebrow { padding: 6px 14px; font-size: 0.74rem; margin-bottom: 10px; }
   .hero-compact .hero-lead { margin-top: 10px; font-size: 0.98rem; }
   .hero-compact .hero-actions { margin-top: 18px; gap: 10px; }
