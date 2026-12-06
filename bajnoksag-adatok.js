@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-05T21:09:13.126Z
+// Utolsó frissítés: 2026-12-06T05:10:32.622Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -128,17 +128,31 @@ window.LEAGUES = {
           },
           {
             "team": "Angels",
-            "gp": 4,
-            "w": 2,
+            "gp": 5,
+            "w": 3,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 2,
-            "gf": 13,
-            "ga": 17,
-            "pts": 6,
+            "gf": 17,
+            "ga": 19,
+            "pts": 9,
             "logo": "assets/csapatok/angels.png"
+          },
+          {
+            "team": "VIP Blazing Blades",
+            "gp": 3,
+            "w": 2,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 1,
+            "gf": 10,
+            "ga": 6,
+            "pts": 6,
+            "logo": "assets/csapatok/vip-blazing-blades.png"
           },
           {
             "team": "ESMTK Jégkockák",
@@ -156,31 +170,17 @@ window.LEAGUES = {
           },
           {
             "team": "Alba Trashers Jégkorong Klub",
-            "gp": 4,
+            "gp": 5,
             "w": 2,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 2,
-            "gf": 19,
-            "ga": 14,
+            "v": 3,
+            "gf": 21,
+            "ga": 18,
             "pts": 6,
             "logo": "assets/csapatok/alba-trashers-jegkorong-klub.png"
-          },
-          {
-            "team": "VIP Blazing Blades",
-            "gp": 3,
-            "w": 2,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 1,
-            "gf": 10,
-            "ga": 6,
-            "pts": 6,
-            "logo": "assets/csapatok/vip-blazing-blades.png"
           },
           {
             "team": "Vénfarkasok",
@@ -231,6 +231,20 @@ window.LEAGUES = {
             "logo": "assets/csapatok/tatabanyai-polipok.png"
           },
           {
+            "team": "ESMTK Jégpárducok B",
+            "gp": 3,
+            "w": 3,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 0,
+            "gf": 29,
+            "ga": 4,
+            "pts": 9,
+            "logo": "assets/csapatok/esmtk-jegparducok-b.png"
+          },
+          {
             "team": "Lizards",
             "gp": 3,
             "w": 2,
@@ -243,20 +257,6 @@ window.LEAGUES = {
             "ga": 12,
             "pts": 7,
             "logo": "assets/csapatok/lizards.png"
-          },
-          {
-            "team": "ESMTK Jégpárducok B",
-            "gp": 2,
-            "w": 2,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 0,
-            "gf": 14,
-            "ga": 4,
-            "pts": 6,
-            "logo": "assets/csapatok/esmtk-jegparducok-b.png"
           },
           {
             "team": "DJK SE",
@@ -288,15 +288,15 @@ window.LEAGUES = {
           },
           {
             "team": "Korongozoo VALOR",
-            "gp": 3,
+            "gp": 4,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 2,
+            "v": 3,
             "gf": 10,
-            "ga": 19,
+            "ga": 34,
             "pts": 3,
             "logo": "assets/csapatok/korongozoo-valor.png"
           },
@@ -5276,4 +5276,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-05T21:09:13.126Z";
+window.LEAGUES_FRISSITVE = "2026-12-06T05:10:32.622Z";
