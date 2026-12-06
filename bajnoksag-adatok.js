@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-06T05:10:32.622Z
+// Utolsó frissítés: 2026-12-06T21:09:35.571Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -114,16 +114,16 @@ window.LEAGUES = {
           },
           {
             "team": "HKB Flashes II",
-            "gp": 4,
-            "w": 3,
+            "gp": 5,
+            "w": 4,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 26,
-            "ga": 18,
-            "pts": 9,
+            "gf": 32,
+            "ga": 19,
+            "pts": 12,
             "logo": "assets/csapatok/hkb-flashes-ii.png"
           },
           {
@@ -184,15 +184,15 @@ window.LEAGUES = {
           },
           {
             "team": "Vénfarkasok",
-            "gp": 4,
+            "gp": 5,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 3,
-            "gf": 23,
-            "ga": 26,
+            "v": 4,
+            "gf": 24,
+            "ga": 32,
             "pts": 3,
             "logo": "assets/csapatok/venfarkasok.png"
           },
@@ -245,6 +245,20 @@ window.LEAGUES = {
             "logo": "assets/csapatok/esmtk-jegparducok-b.png"
           },
           {
+            "team": "DJK SE",
+            "gp": 4,
+            "w": 2,
+            "otw": 0,
+            "sow": 1,
+            "otl": 0,
+            "sol": 0,
+            "v": 1,
+            "gf": 23,
+            "ga": 13,
+            "pts": 8,
+            "logo": "assets/csapatok/djk-se.png"
+          },
+          {
             "team": "Lizards",
             "gp": 3,
             "w": 2,
@@ -259,30 +273,16 @@ window.LEAGUES = {
             "logo": "assets/csapatok/lizards.png"
           },
           {
-            "team": "DJK SE",
-            "gp": 3,
-            "w": 1,
-            "otw": 0,
-            "sow": 1,
-            "otl": 0,
-            "sol": 0,
-            "v": 1,
-            "gf": 13,
-            "ga": 13,
-            "pts": 5,
-            "logo": "assets/csapatok/djk-se.png"
-          },
-          {
             "team": "Ligeti Jégkásák B",
-            "gp": 3,
+            "gp": 4,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 2,
+            "v": 3,
             "gf": 14,
-            "ga": 11,
+            "ga": 21,
             "pts": 3,
             "logo": "assets/csapatok/ligeti-jegkasak-b.png"
           },
@@ -695,14 +695,18 @@ window.LEAGUES = {
         "group": "A",
         "time": "14:45",
         "home": "HKB Flashes II",
-        "away": "Vénfarkasok"
+        "away": "Vénfarkasok",
+        "hs": 6,
+        "as": 1
       },
       {
         "date": "2026-12-06",
         "group": "B",
         "time": "16:45",
         "home": "Ligeti Jégkásák B",
-        "away": "DJK SE"
+        "away": "DJK SE",
+        "hs": 0,
+        "as": 10
       },
       {
         "date": "2026-12-18",
@@ -840,6 +844,15 @@ window.LEAGUES = {
     ],
     "scorers": [
       {
+        "name": "Erdős Péter",
+        "team": "DJK SE",
+        "gp": 4,
+        "g": 11,
+        "a": 2,
+        "pts": 13,
+        "pim": 2
+      },
+      {
         "name": "Varga Dávid Ferenc",
         "team": "Tatabányai Polipok",
         "gp": 4,
@@ -856,6 +869,15 @@ window.LEAGUES = {
         "a": 2,
         "pts": 12,
         "pim": 4
+      },
+      {
+        "name": "Balázs Levente",
+        "team": "DJK SE",
+        "gp": 2,
+        "g": 6,
+        "a": 5,
+        "pts": 11,
+        "pim": 0
       },
       {
         "name": "Neumann Patrik",
@@ -921,15 +943,6 @@ window.LEAGUES = {
         "pim": 0
       },
       {
-        "name": "Erdős Péter",
-        "team": "DJK SE",
-        "gp": 3,
-        "g": 5,
-        "a": 0,
-        "pts": 5,
-        "pim": 2
-      },
-      {
         "name": "Incze Péter",
         "team": "Ice Unicorns",
         "gp": 3,
@@ -951,27 +964,18 @@ window.LEAGUES = {
       {
         "name": "Szatmári Ferenc",
         "team": "Ligeti Jégkásák B",
-        "gp": 3,
+        "gp": 4,
         "g": 4,
         "a": 1,
         "pts": 5,
         "pim": 4
       },
       {
-        "name": "Guti Gergely",
-        "team": "Lizards",
-        "gp": 3,
-        "g": 1,
-        "a": 4,
-        "pts": 5,
-        "pim": 0
-      },
-      {
-        "name": "Mihalecz Dávid",
-        "team": "ESMTK Jégpárducok B",
-        "gp": 3,
-        "g": 0,
-        "a": 5,
+        "name": "Csonka János",
+        "team": "DJK SE",
+        "gp": 4,
+        "g": 2,
+        "a": 3,
         "pts": 5,
         "pim": 0
       }
@@ -5276,4 +5280,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-06T05:10:32.622Z";
+window.LEAGUES_FRISSITVE = "2026-12-06T21:09:35.571Z";
