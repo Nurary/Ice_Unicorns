@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-06T21:09:35.571Z
+// Utolsó frissítés: 2026-12-07T21:09:42.307Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -724,14 +724,15 @@ window.LEAGUES = {
       {
         "date": "2026-12-20",
         "group": "B",
-        "home": "ESMTK Jégpárducok B",
-        "away": "Ligeti Jégkásák B"
+        "home": "Ice Unicorns",
+        "away": "Korongozoo VALOR"
       },
       {
         "date": "2026-12-20",
         "group": "B",
-        "home": "Ice Unicorns",
-        "away": "Korongozoo VALOR"
+        "time": "17:45",
+        "home": "ESMTK Jégpárducok B",
+        "away": "Ligeti Jégkásák B"
       },
       {
         "date": "2027-01-17",
@@ -1040,10 +1041,11 @@ window.LEAGUES = {
       },
       {
         "id": 88426,
-        "date": "2026-12-13",
+        "date": "2026-12-12",
+        "time": "11:15",
         "opponent": "Lehel HC Amatőr",
         "home": false,
-        "venue": "Jászberényi Jégcsarnok",
+        "venue": "Hatvani Jégpálya",
         "logo": "assets/csapatok/lehel-hc-amator.png",
         "us": null,
         "them": null
@@ -1546,28 +1548,25 @@ window.LEAGUES = {
         "as": 1
       },
       {
+        "date": "2026-12-12",
+        "group": "B",
+        "time": "11:15",
+        "home": "Lehel HC Amatőr",
+        "away": "Ice Unicorns"
+      },
+      {
         "date": "2026-12-13",
         "group": "A",
+        "time": "13:15",
         "home": "Óbudai Gepárd C",
         "away": "HKB Flashes I"
       },
       {
         "date": "2026-12-13",
         "group": "A",
+        "time": "15:15",
         "home": "ESMTK Jégpárducok",
         "away": "VIP Crazy Zombies"
-      },
-      {
-        "date": "2026-12-13",
-        "group": "A",
-        "home": "VIP Wizards",
-        "away": "Algyői Olajosok"
-      },
-      {
-        "date": "2026-12-13",
-        "group": "B",
-        "home": "Lehel HC Amatőr",
-        "away": "Ice Unicorns"
       },
       {
         "date": "2026-12-13",
@@ -1575,6 +1574,13 @@ window.LEAGUES = {
         "time": "15:30",
         "home": "FTC-Telekom",
         "away": "Séra Team"
+      },
+      {
+        "date": "2026-12-13",
+        "group": "A",
+        "time": "16:45",
+        "home": "VIP Wizards",
+        "away": "Algyői Olajosok"
       },
       {
         "date": "2026-12-13",
@@ -5280,4 +5286,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-06T21:09:35.571Z";
+window.LEAGUES_FRISSITVE = "2026-12-07T21:09:42.307Z";
