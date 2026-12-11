@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-07T21:09:42.307Z
+// Utolsó frissítés: 2026-12-11T21:11:16.936Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1578,7 +1578,7 @@ window.LEAGUES = {
       {
         "date": "2026-12-13",
         "group": "A",
-        "time": "16:45",
+        "time": "17:45",
         "home": "VIP Wizards",
         "away": "Algyői Olajosok"
       },
@@ -5286,4 +5286,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-07T21:09:42.307Z";
+window.LEAGUES_FRISSITVE = "2026-12-11T21:11:16.936Z";
