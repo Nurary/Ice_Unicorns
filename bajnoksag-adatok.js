@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-11T21:11:16.936Z
+// Utolsó frissítés: 2026-12-12T21:10:30.014Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -54,7 +54,8 @@ window.LEAGUES = {
       },
       {
         "id": 88486,
-        "date": "2026-12-20",
+        "date": "2026-12-19",
+        "time": "19:20",
         "opponent": "Korongozoo VALOR",
         "home": true,
         "venue": "Ifj. Ocskay Gábor Jégcsarnok, C pálya",
@@ -716,16 +717,17 @@ window.LEAGUES = {
         "away": "Lizards"
       },
       {
+        "date": "2026-12-19",
+        "group": "B",
+        "time": "19:20",
+        "home": "Ice Unicorns",
+        "away": "Korongozoo VALOR"
+      },
+      {
         "date": "2026-12-20",
         "group": "A",
         "home": "ESMTK Jégkockák",
         "away": "VIP Blazing Blades"
-      },
-      {
-        "date": "2026-12-20",
-        "group": "B",
-        "home": "Ice Unicorns",
-        "away": "Korongozoo VALOR"
       },
       {
         "date": "2026-12-20",
@@ -1047,8 +1049,8 @@ window.LEAGUES = {
         "home": false,
         "venue": "Hatvani Jégpálya",
         "logo": "assets/csapatok/lehel-hc-amator.png",
-        "us": null,
-        "them": null
+        "us": 3,
+        "them": 1
       },
       {
         "id": 88432,
@@ -1172,16 +1174,16 @@ window.LEAGUES = {
         "standings": [
           {
             "team": "Ice Unicorns",
-            "gp": 4,
-            "w": 4,
+            "gp": 5,
+            "w": 5,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 0,
-            "gf": 29,
-            "ga": 11,
-            "pts": 12,
+            "gf": 32,
+            "ga": 12,
+            "pts": 15,
             "logo": "assets/logo/logo.jpg",
             "us": true
           },
@@ -1201,15 +1203,15 @@ window.LEAGUES = {
           },
           {
             "team": "Lehel HC Amatőr",
-            "gp": 3,
+            "gp": 4,
             "w": 2,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 1,
-            "gf": 17,
-            "ga": 6,
+            "v": 2,
+            "gf": 18,
+            "ga": 9,
             "pts": 6,
             "logo": "assets/csapatok/lehel-hc-amator.png"
           },
@@ -1552,7 +1554,9 @@ window.LEAGUES = {
         "group": "B",
         "time": "11:15",
         "home": "Lehel HC Amatőr",
-        "away": "Ice Unicorns"
+        "away": "Ice Unicorns",
+        "hs": 1,
+        "as": 3
       },
       {
         "date": "2026-12-13",
@@ -1667,7 +1671,7 @@ window.LEAGUES = {
       {
         "name": "Schmidt Zsolt",
         "team": "Ice Unicorns",
-        "gp": 4,
+        "gp": 5,
         "g": 6,
         "a": 7,
         "pts": 13,
@@ -1677,7 +1681,7 @@ window.LEAGUES = {
       {
         "name": "Visnyei Balázs",
         "team": "Ice Unicorns",
-        "gp": 4,
+        "gp": 5,
         "g": 7,
         "a": 3,
         "pts": 10,
@@ -1714,17 +1718,17 @@ window.LEAGUES = {
       {
         "name": "Varga Attila",
         "team": "Ice Unicorns",
-        "gp": 4,
+        "gp": 5,
         "g": 2,
         "a": 5,
         "pts": 7,
-        "pim": 2,
+        "pim": 4,
         "us": true
       },
       {
         "name": "Fischer Zsolt",
         "team": "Ice Unicorns",
-        "gp": 4,
+        "gp": 5,
         "g": 2,
         "a": 5,
         "pts": 7,
@@ -1743,7 +1747,7 @@ window.LEAGUES = {
       {
         "name": "Kovács Kornél",
         "team": "Lehel HC Amatőr",
-        "gp": 3,
+        "gp": 4,
         "g": 5,
         "a": 1,
         "pts": 6,
@@ -1768,15 +1772,6 @@ window.LEAGUES = {
         "pim": 8
       },
       {
-        "name": "Torma-Birgés Tibor",
-        "team": "Lehel HC Amatőr",
-        "gp": 3,
-        "g": 3,
-        "a": 2,
-        "pts": 5,
-        "pim": 2
-      },
-      {
         "name": "Antoni Krisztián",
         "team": "ESMTK Jégtörők",
         "gp": 3,
@@ -1786,13 +1781,23 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Horváth György",
+        "name": "Torma-Birgés Tibor",
         "team": "Lehel HC Amatőr",
-        "gp": 3,
+        "gp": 4,
         "g": 3,
-        "a": 1,
+        "a": 2,
+        "pts": 5,
+        "pim": 2
+      },
+      {
+        "name": "Tobik János",
+        "team": "Ice Unicorns",
+        "gp": 4,
+        "g": 4,
+        "a": 0,
         "pts": 4,
-        "pim": 0
+        "pim": 2,
+        "us": true
       },
       {
         "name": "Mozsár Péter",
@@ -1807,9 +1812,9 @@ window.LEAGUES = {
     "attendance": {
       "homeGames": 2,
       "homeAvg": 37,
-      "awayAvg": 62,
-      "total": 197,
-      "totalAvg": 49
+      "awayAvg": 46,
+      "total": 212,
+      "totalAvg": 42
     }
   }
 };
@@ -5283,7 +5288,428 @@ window.GAME_STATS = [
         ]
       }
     ]
+  },
+  {
+    "id": 88426,
+    "date": "2026-12-12",
+    "league": "ob4c",
+    "opponent": "Lehel HC Amatőr",
+    "home": false,
+    "us": 3,
+    "them": 1,
+    "skaters": {
+      "Fischer Zsolt": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Buborék": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Visnyei Balázs": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Schmidt Zsolt": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Varga Attila": {
+        "g": 0,
+        "a": 0,
+        "pim": 2,
+        "pm": 0
+      },
+      "Katonka Péter": {
+        "g": 0,
+        "a": 1,
+        "pim": 0,
+        "pm": 1
+      },
+      "Pintér Mátyás": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Hadnagy Csongor": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Nagy Dorina": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Tobik János": {
+        "g": 1,
+        "a": 0,
+        "pim": 0,
+        "pm": 1
+      },
+      "Wilhelm Viktor": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      },
+      "Maszat": {
+        "g": 0,
+        "a": 1,
+        "pim": 0,
+        "pm": 1
+      },
+      "László Zoltán": {
+        "g": 0,
+        "a": 1,
+        "pim": 0,
+        "pm": 1
+      },
+      "Szikrácska": {
+        "g": 2,
+        "a": 0,
+        "pim": 0,
+        "pm": 1
+      },
+      "KristályPatkó": {
+        "g": 0,
+        "a": 1,
+        "pim": 0,
+        "pm": 0
+      },
+      "Kövesi Áron Péter": {
+        "g": 0,
+        "a": 0,
+        "pim": 0,
+        "pm": 0
+      }
+    },
+    "goalies": {
+      "Kövesi Áron Péter": {
+        "ga": 1,
+        "min": 60,
+        "sv": 19,
+        "w": true
+      }
+    },
+    "periods": [
+      {
+        "p": "1",
+        "us": 2,
+        "them": 1
+      },
+      {
+        "p": "2",
+        "us": 1,
+        "them": 0
+      },
+      {
+        "p": "3",
+        "us": 0,
+        "them": 0
+      }
+    ],
+    "shots": {
+      "us": [
+        12,
+        9,
+        16
+      ],
+      "them": [
+        5,
+        10,
+        5
+      ]
+    },
+    "pp": {
+      "n": 6,
+      "g": 1,
+      "t": 498
+    },
+    "pk": {
+      "n": 0,
+      "ga": 0,
+      "t": 0
+    },
+    "oppGk": {
+      "sv": 34,
+      "ga": 3
+    },
+    "lines": [
+      {
+        "row": "gk",
+        "players": [
+          {
+            "pos": "gk",
+            "nick": "Kövesi Áron Péter",
+            "num": 1,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/118050/conversions/profile_photo-thumb-cropped.png"
+          }
+        ]
+      },
+      {
+        "row": "1",
+        "players": [
+          {
+            "pos": "ld",
+            "nick": "Fischer Zsolt",
+            "num": 2,
+            "cap": "C",
+            "pic": "https://ivr-api.icehockey.hu/storage/media/98508/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rd",
+            "nick": "Buborék",
+            "num": 81,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/101448/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "lw",
+            "nick": "Visnyei Balázs",
+            "num": 38,
+            "cap": "A",
+            "pic": "https://ivr-api.icehockey.hu/storage/media/95029/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "c",
+            "nick": "Schmidt Zsolt",
+            "num": 91,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/96656/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rw",
+            "nick": "Varga Attila",
+            "num": 90,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/97893/conversions/profile_photo-thumb-cropped.png"
+          }
+        ]
+      },
+      {
+        "row": "2",
+        "players": [
+          {
+            "pos": "ld",
+            "nick": "Katonka Péter",
+            "num": 88,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/92962/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rd",
+            "nick": "Pintér Mátyás",
+            "num": 95,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/115741/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "lw",
+            "nick": "Hadnagy Csongor",
+            "num": 76,
+            "cap": "A",
+            "pic": "https://ivr-api.icehockey.hu/storage/media/97892/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "c",
+            "nick": "Nagy Dorina",
+            "num": 6,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/102873/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rw",
+            "nick": "Tobik János",
+            "num": 5,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/100006/conversions/profile_photo-thumb-cropped.png"
+          }
+        ]
+      },
+      {
+        "row": "3",
+        "players": [
+          {
+            "pos": "ld",
+            "nick": "Wilhelm Viktor",
+            "num": 98,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/97180/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rd",
+            "nick": "Maszat",
+            "num": 44,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/147742/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "lw",
+            "nick": "László Zoltán",
+            "num": 14,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/86713/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "c",
+            "nick": "Szikrácska",
+            "num": 40,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/147724/conversions/profile_photo-thumb-cropped.png"
+          },
+          {
+            "pos": "rw",
+            "nick": "KristályPatkó",
+            "num": 87,
+            "pic": "https://ivr-api.icehockey.hu/storage/media/148033/conversions/profile_photo-thumb-cropped.png"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "per": "1",
+        "t": "07:38",
+        "kind": "gol",
+        "us": false,
+        "who": "Gulyás János",
+        "num": 34,
+        "score": [
+          0,
+          1
+        ],
+        "a": [
+          "Barta Péter"
+        ]
+      },
+      {
+        "per": "1",
+        "t": "15:56",
+        "kind": "gol",
+        "us": true,
+        "who": "Tobik János",
+        "num": 5,
+        "score": [
+          1,
+          1
+        ],
+        "a": [
+          "Katonka Péter"
+        ]
+      },
+      {
+        "per": "1",
+        "t": "16:11",
+        "kind": "kiall",
+        "us": false,
+        "who": "Krasnyánszki István",
+        "num": 10,
+        "min": 2
+      },
+      {
+        "per": "1",
+        "t": "17:42",
+        "kind": "gol",
+        "us": true,
+        "who": "Szikrácska",
+        "num": 40,
+        "score": [
+          2,
+          1
+        ],
+        "a": [
+          "KristályPatkó"
+        ],
+        "adv": "+1",
+        "gwg": true
+      },
+      {
+        "per": "2",
+        "t": "27:03",
+        "kind": "kiall",
+        "us": false,
+        "who": "Esztrenga-Horváth László",
+        "num": 17,
+        "min": 2,
+        "cause": "gáncsolás"
+      },
+      {
+        "per": "2",
+        "t": "35:02",
+        "kind": "gol",
+        "us": true,
+        "who": "Szikrácska",
+        "num": 40,
+        "score": [
+          3,
+          1
+        ],
+        "a": [
+          "László Zoltán",
+          "Maszat"
+        ]
+      },
+      {
+        "per": "2",
+        "t": "37:41",
+        "kind": "kiall",
+        "us": false,
+        "who": "Gulyás János",
+        "num": 34,
+        "min": 2,
+        "cause": "játék késleltetése"
+      },
+      {
+        "per": "2",
+        "t": "37:41",
+        "kind": "kiall",
+        "us": true,
+        "who": "Varga Attila",
+        "num": 90,
+        "min": 2,
+        "cause": "durvaság"
+      },
+      {
+        "per": "3",
+        "t": "48:36",
+        "kind": "kiall",
+        "us": false,
+        "who": "Rácz Róbert",
+        "num": 87,
+        "min": 2,
+        "cause": "gáncsolás"
+      },
+      {
+        "per": "3",
+        "t": "56:20",
+        "kind": "kiall",
+        "us": false,
+        "who": "Borics Zsolt",
+        "num": 79,
+        "min": 2
+      },
+      {
+        "per": "3",
+        "t": "59:42",
+        "kind": "kiall",
+        "us": false,
+        "who": "Krasnyánszki István",
+        "num": 10,
+        "min": 2
+      },
+      {
+        "per": "3",
+        "t": "59:42",
+        "kind": "kiall",
+        "us": false,
+        "who": "Varga Milán",
+        "num": 33,
+        "min": 2,
+        "cause": "szabálytalan test-test elleni játék"
+      }
+    ]
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-11T21:11:16.936Z";
+window.LEAGUES_FRISSITVE = "2026-12-12T21:10:30.014Z";
