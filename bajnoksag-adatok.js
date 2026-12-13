@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-12T21:10:30.014Z
+// Utolsó frissítés: 2026-12-13T21:10:32.520Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1070,73 +1070,87 @@ window.LEAGUES = {
         "standings": [
           {
             "team": "HKB Flashes I",
-            "gp": 4,
-            "w": 3,
+            "gp": 5,
+            "w": 4,
             "otw": 0,
             "sow": 1,
             "otl": 0,
             "sol": 0,
             "v": 0,
-            "gf": 18,
-            "ga": 5,
-            "pts": 11,
+            "gf": 27,
+            "ga": 7,
+            "pts": 14,
             "logo": "assets/csapatok/hkb-flashes-i.png"
           },
           {
             "team": "ESMTK Jégpárducok",
-            "gp": 4,
-            "w": 3,
+            "gp": 5,
+            "w": 4,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 18,
-            "ga": 11,
-            "pts": 9,
+            "gf": 28,
+            "ga": 12,
+            "pts": 12,
             "logo": "assets/csapatok/esmtk-jegparducok.png"
           },
           {
+            "team": "Algyői Olajosok",
+            "gp": 4,
+            "w": 2,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 2,
+            "gf": 17,
+            "ga": 15,
+            "pts": 6,
+            "logo": "assets/csapatok/algyoi-olajosok.png"
+          },
+          {
             "team": "VIP Crazy Zombies",
-            "gp": 3,
+            "gp": 4,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 1,
-            "v": 1,
-            "gf": 7,
-            "ga": 12,
+            "v": 2,
+            "gf": 8,
+            "ga": 22,
             "pts": 4,
             "logo": "assets/csapatok/vip-crazy-zombies.png"
           },
           {
-            "team": "Óbudai Gepárd C",
-            "gp": 3,
-            "w": 1,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 2,
-            "gf": 12,
-            "ga": 11,
-            "pts": 3,
-            "logo": "assets/csapatok/obudai-gepard-c.png"
-          },
-          {
             "team": "VIP Wizards",
-            "gp": 3,
+            "gp": 4,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 2,
-            "gf": 7,
-            "ga": 13,
+            "v": 3,
+            "gf": 13,
+            "ga": 21,
             "pts": 3,
             "logo": "assets/csapatok/vip-wizards.png"
+          },
+          {
+            "team": "Óbudai Gepárd C",
+            "gp": 4,
+            "w": 1,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 3,
+            "gf": 14,
+            "ga": 20,
+            "pts": 3,
+            "logo": "assets/csapatok/obudai-gepard-c.png"
           },
           {
             "team": "Kárpáti Farkasok",
@@ -1151,20 +1165,6 @@ window.LEAGUES = {
             "ga": 19,
             "pts": 3,
             "logo": "assets/csapatok/karpati-farkasok.png"
-          },
-          {
-            "team": "Algyői Olajosok",
-            "gp": 3,
-            "w": 1,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 2,
-            "gf": 9,
-            "ga": 9,
-            "pts": 3,
-            "logo": "assets/csapatok/algyoi-olajosok.png"
           }
         ]
       },
@@ -1244,21 +1244,21 @@ window.LEAGUES = {
             "logo": "assets/csapatok/esmtk-jegtorok.png"
           },
           {
-            "team": "Séra Team",
-            "gp": 3,
-            "w": 0,
+            "team": "FTC-Telekom",
+            "gp": 5,
+            "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 3,
-            "gf": 7,
-            "ga": 20,
-            "pts": 0,
-            "logo": "assets/csapatok/sera-team.png"
+            "v": 4,
+            "gf": 15,
+            "ga": 41,
+            "pts": 3,
+            "logo": "assets/csapatok/ftc-telekom.png"
           },
           {
-            "team": "FTC-Telekom",
+            "team": "Séra Team",
             "gp": 4,
             "w": 0,
             "otw": 0,
@@ -1266,10 +1266,10 @@ window.LEAGUES = {
             "otl": 0,
             "sol": 0,
             "v": 4,
-            "gf": 12,
-            "ga": 39,
+            "gf": 9,
+            "ga": 23,
             "pts": 0,
-            "logo": "assets/csapatok/ftc-telekom.png"
+            "logo": "assets/csapatok/sera-team.png"
           }
         ]
       }
@@ -1563,35 +1563,45 @@ window.LEAGUES = {
         "group": "A",
         "time": "13:15",
         "home": "Óbudai Gepárd C",
-        "away": "HKB Flashes I"
+        "away": "HKB Flashes I",
+        "hs": 2,
+        "as": 9
       },
       {
         "date": "2026-12-13",
         "group": "A",
         "time": "15:15",
         "home": "ESMTK Jégpárducok",
-        "away": "VIP Crazy Zombies"
+        "away": "VIP Crazy Zombies",
+        "hs": 10,
+        "as": 1
       },
       {
         "date": "2026-12-13",
         "group": "B",
         "time": "15:30",
         "home": "FTC-Telekom",
-        "away": "Séra Team"
+        "away": "Séra Team",
+        "hs": 3,
+        "as": 2
       },
       {
         "date": "2026-12-13",
         "group": "A",
         "time": "17:45",
         "home": "VIP Wizards",
-        "away": "Algyői Olajosok"
+        "away": "Algyői Olajosok",
+        "hs": 6,
+        "as": 8
       },
       {
         "date": "2026-12-13",
         "group": "B",
         "time": "20:15",
         "home": "Újpesti Ragadozók",
-        "away": "ESMTK Jégtörők"
+        "away": "ESMTK Jégtörők",
+        "hs": 1,
+        "as": 4
       },
       {
         "date": "2027-01-10",
@@ -1679,6 +1689,15 @@ window.LEAGUES = {
         "us": true
       },
       {
+        "name": "Gál Martin",
+        "team": "ESMTK Jégtörők",
+        "gp": 4,
+        "g": 10,
+        "a": 0,
+        "pts": 10,
+        "pim": 0
+      },
+      {
         "name": "Visnyei Balázs",
         "team": "Ice Unicorns",
         "gp": 5,
@@ -1689,27 +1708,36 @@ window.LEAGUES = {
         "us": true
       },
       {
-        "name": "Gál Martin",
-        "team": "ESMTK Jégtörők",
-        "gp": 3,
-        "g": 9,
-        "a": 0,
-        "pts": 9,
+        "name": "László Zoltán",
+        "team": "FTC-Telekom",
+        "gp": 4,
+        "g": 6,
+        "a": 2,
+        "pts": 8,
         "pim": 0
+      },
+      {
+        "name": "Kern Ádám",
+        "team": "FTC-Telekom",
+        "gp": 4,
+        "g": 4,
+        "a": 4,
+        "pts": 8,
+        "pim": 8
       },
       {
         "name": "Zima Péter",
         "team": "FTC-Telekom",
-        "gp": 4,
+        "gp": 5,
         "g": 2,
         "a": 6,
         "pts": 8,
         "pim": 0
       },
       {
-        "name": "László Zoltán",
-        "team": "FTC-Telekom",
-        "gp": 3,
+        "name": "Varga Tamás Péter",
+        "team": "ESMTK Jégtörők",
+        "gp": 4,
         "g": 5,
         "a": 2,
         "pts": 7,
@@ -1754,29 +1782,11 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Varga Tamás Péter",
-        "team": "ESMTK Jégtörők",
-        "gp": 3,
+        "name": "Mozsár Péter",
+        "team": "Újpesti Ragadozók",
+        "gp": 4,
         "g": 4,
-        "a": 2,
-        "pts": 6,
-        "pim": 0
-      },
-      {
-        "name": "Kern Ádám",
-        "team": "FTC-Telekom",
-        "gp": 3,
-        "g": 2,
-        "a": 4,
-        "pts": 6,
-        "pim": 8
-      },
-      {
-        "name": "Antoni Krisztián",
-        "team": "ESMTK Jégtörők",
-        "gp": 3,
-        "g": 3,
-        "a": 2,
+        "a": 1,
         "pts": 5,
         "pim": 2
       },
@@ -1790,22 +1800,21 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Tobik János",
-        "team": "Ice Unicorns",
+        "name": "Antoni Krisztián",
+        "team": "ESMTK Jégtörők",
         "gp": 4,
-        "g": 4,
-        "a": 0,
-        "pts": 4,
-        "pim": 2,
-        "us": true
+        "g": 3,
+        "a": 2,
+        "pts": 5,
+        "pim": 6
       },
       {
-        "name": "Mozsár Péter",
-        "team": "Újpesti Ragadozók",
-        "gp": 3,
-        "g": 3,
-        "a": 1,
-        "pts": 4,
+        "name": "Martonosi Márk",
+        "team": "ESMTK Jégtörők",
+        "gp": 4,
+        "g": 2,
+        "a": 3,
+        "pts": 5,
         "pim": 2
       }
     ],
@@ -5712,4 +5721,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-12T21:10:30.014Z";
+window.LEAGUES_FRISSITVE = "2026-12-13T21:10:32.520Z";
