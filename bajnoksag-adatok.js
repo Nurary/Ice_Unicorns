@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-13T21:10:32.520Z
+// Utolsó frissítés: 2026-12-14T05:20:03.599Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1188,16 +1188,30 @@ window.LEAGUES = {
             "us": true
           },
           {
-            "team": "Újpesti Ragadozók",
-            "gp": 3,
-            "w": 2,
+            "team": "ESMTK Jégtörők",
+            "gp": 4,
+            "w": 3,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 12,
-            "ga": 15,
+            "gf": 30,
+            "ga": 12,
+            "pts": 9,
+            "logo": "assets/csapatok/esmtk-jegtorok.png"
+          },
+          {
+            "team": "Újpesti Ragadozók",
+            "gp": 4,
+            "w": 2,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 2,
+            "gf": 14,
+            "ga": 19,
             "pts": 6,
             "logo": "assets/csapatok/ujpesti-ragadozok.png"
           },
@@ -1228,20 +1242,6 @@ window.LEAGUES = {
             "ga": 14,
             "pts": 6,
             "logo": "assets/csapatok/kohasz.png"
-          },
-          {
-            "team": "ESMTK Jégtörők",
-            "gp": 3,
-            "w": 2,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 1,
-            "gf": 26,
-            "ga": 10,
-            "pts": 6,
-            "logo": "assets/csapatok/esmtk-jegtorok.png"
           },
           {
             "team": "FTC-Telekom",
@@ -1600,7 +1600,7 @@ window.LEAGUES = {
         "time": "20:15",
         "home": "Újpesti Ragadozók",
         "away": "ESMTK Jégtörők",
-        "hs": 1,
+        "hs": 2,
         "as": 4
       },
       {
@@ -1785,9 +1785,9 @@ window.LEAGUES = {
         "name": "Mozsár Péter",
         "team": "Újpesti Ragadozók",
         "gp": 4,
-        "g": 4,
+        "g": 5,
         "a": 1,
-        "pts": 5,
+        "pts": 6,
         "pim": 2
       },
       {
@@ -5721,4 +5721,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-13T21:10:32.520Z";
+window.LEAGUES_FRISSITVE = "2026-12-14T05:20:03.599Z";
