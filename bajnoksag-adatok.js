@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-14T05:20:03.599Z
+// Utolsó frissítés: 2026-12-14T21:11:36.397Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -5444,7 +5444,7 @@ window.GAME_STATS = [
     "pp": {
       "n": 6,
       "g": 1,
-      "t": 498
+      "t": 469
     },
     "pk": {
       "n": 0,
@@ -5721,4 +5721,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-14T05:20:03.599Z";
+window.LEAGUES_FRISSITVE = "2026-12-14T21:11:36.397Z";
