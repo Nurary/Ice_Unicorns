@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-14T21:11:36.397Z
+// Utolsó frissítés: 2026-12-16T21:09:37.927Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -726,6 +726,7 @@ window.LEAGUES = {
       {
         "date": "2026-12-20",
         "group": "A",
+        "time": "15:45",
         "home": "ESMTK Jégkockák",
         "away": "VIP Blazing Blades"
       },
@@ -5721,4 +5722,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-14T21:11:36.397Z";
+window.LEAGUES_FRISSITVE = "2026-12-16T21:09:37.927Z";
