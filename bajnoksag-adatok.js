@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-18T11:00:56.101Z
+// Utolsó frissítés: 2026-12-19T00:11:34.575Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -232,6 +232,20 @@ window.LEAGUES = {
             "logo": "assets/csapatok/tatabanyai-polipok.png"
           },
           {
+            "team": "Lizards",
+            "gp": 4,
+            "w": 3,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 1,
+            "v": 0,
+            "gf": 34,
+            "ga": 14,
+            "pts": 10,
+            "logo": "assets/csapatok/lizards.png"
+          },
+          {
             "team": "ESMTK Jégpárducok B",
             "gp": 3,
             "w": 3,
@@ -247,31 +261,17 @@ window.LEAGUES = {
           },
           {
             "team": "DJK SE",
-            "gp": 4,
+            "gp": 5,
             "w": 2,
             "otw": 0,
             "sow": 1,
             "otl": 0,
             "sol": 0,
-            "v": 1,
-            "gf": 23,
-            "ga": 13,
+            "v": 2,
+            "gf": 25,
+            "ga": 16,
             "pts": 8,
             "logo": "assets/csapatok/djk-se.png"
-          },
-          {
-            "team": "Lizards",
-            "gp": 3,
-            "w": 2,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 1,
-            "v": 0,
-            "gf": 31,
-            "ga": 12,
-            "pts": 7,
-            "logo": "assets/csapatok/lizards.png"
           },
           {
             "team": "Ligeti Jégkásák B",
@@ -714,7 +714,9 @@ window.LEAGUES = {
         "group": "B",
         "time": "20:55",
         "home": "DJK SE",
-        "away": "Lizards"
+        "away": "Lizards",
+        "hs": 2,
+        "as": 3
       },
       {
         "date": "2026-12-19",
@@ -877,7 +879,7 @@ window.LEAGUES = {
       {
         "name": "Balázs Levente",
         "team": "DJK SE",
-        "gp": 2,
+        "gp": 3,
         "g": 6,
         "a": 5,
         "pts": 11,
@@ -890,6 +892,15 @@ window.LEAGUES = {
         "g": 5,
         "a": 5,
         "pts": 10,
+        "pim": 0
+      },
+      {
+        "name": "Ertly László",
+        "team": "Lizards",
+        "gp": 4,
+        "g": 5,
+        "a": 3,
+        "pts": 8,
         "pim": 0
       },
       {
@@ -938,15 +949,6 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Ertly László",
-        "team": "Lizards",
-        "gp": 3,
-        "g": 4,
-        "a": 2,
-        "pts": 6,
-        "pim": 0
-      },
-      {
         "name": "Incze Péter",
         "team": "Ice Unicorns",
         "gp": 3,
@@ -977,7 +979,7 @@ window.LEAGUES = {
       {
         "name": "Csonka János",
         "team": "DJK SE",
-        "gp": 4,
+        "gp": 5,
         "g": 2,
         "a": 3,
         "pts": 5,
@@ -5722,4 +5724,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-18T11:00:56.101Z";
+window.LEAGUES_FRISSITVE = "2026-12-19T00:11:34.575Z";
