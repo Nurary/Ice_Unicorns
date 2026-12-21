@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-19T23:47:28.724Z
+// Utolsó frissítés: 2026-12-21T00:17:27.350Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -143,31 +143,17 @@ window.LEAGUES = {
           },
           {
             "team": "VIP Blazing Blades",
-            "gp": 3,
-            "w": 2,
+            "gp": 4,
+            "w": 3,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
             "v": 1,
-            "gf": 10,
-            "ga": 6,
-            "pts": 6,
+            "gf": 13,
+            "ga": 8,
+            "pts": 9,
             "logo": "assets/csapatok/vip-blazing-blades.png"
-          },
-          {
-            "team": "ESMTK Jégkockák",
-            "gp": 4,
-            "w": 2,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 2,
-            "gf": 22,
-            "ga": 27,
-            "pts": 6,
-            "logo": "assets/csapatok/esmtk-jegkockak.png"
           },
           {
             "team": "Alba Trashers Jégkorong Klub",
@@ -182,6 +168,20 @@ window.LEAGUES = {
             "ga": 18,
             "pts": 6,
             "logo": "assets/csapatok/alba-trashers-jegkorong-klub.png"
+          },
+          {
+            "team": "ESMTK Jégkockák",
+            "gp": 5,
+            "w": 2,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 3,
+            "gf": 24,
+            "ga": 30,
+            "pts": 6,
+            "logo": "assets/csapatok/esmtk-jegkockak.png"
           },
           {
             "team": "Vénfarkasok",
@@ -218,6 +218,20 @@ window.LEAGUES = {
         "group": "B",
         "standings": [
           {
+            "team": "ESMTK Jégpárducok B",
+            "gp": 4,
+            "w": 4,
+            "otw": 0,
+            "sow": 0,
+            "otl": 0,
+            "sol": 0,
+            "v": 0,
+            "gf": 41,
+            "ga": 5,
+            "pts": 12,
+            "logo": "assets/csapatok/esmtk-jegparducok-b.png"
+          },
+          {
             "team": "Tatabányai Polipok",
             "gp": 4,
             "w": 3,
@@ -244,20 +258,6 @@ window.LEAGUES = {
             "ga": 14,
             "pts": 10,
             "logo": "assets/csapatok/lizards.png"
-          },
-          {
-            "team": "ESMTK Jégpárducok B",
-            "gp": 3,
-            "w": 3,
-            "otw": 0,
-            "sow": 0,
-            "otl": 0,
-            "sol": 0,
-            "v": 0,
-            "gf": 29,
-            "ga": 4,
-            "pts": 9,
-            "logo": "assets/csapatok/esmtk-jegparducok-b.png"
           },
           {
             "team": "DJK SE",
@@ -290,15 +290,15 @@ window.LEAGUES = {
           },
           {
             "team": "Ligeti Jégkásák B",
-            "gp": 4,
+            "gp": 5,
             "w": 1,
             "otw": 0,
             "sow": 0,
             "otl": 0,
             "sol": 0,
-            "v": 3,
-            "gf": 14,
-            "ga": 21,
+            "v": 4,
+            "gf": 15,
+            "ga": 33,
             "pts": 3,
             "logo": "assets/csapatok/ligeti-jegkasak-b.png"
           },
@@ -732,14 +732,18 @@ window.LEAGUES = {
         "group": "A",
         "time": "16:55",
         "home": "ESMTK Jégkockák",
-        "away": "VIP Blazing Blades"
+        "away": "VIP Blazing Blades",
+        "hs": 2,
+        "as": 3
       },
       {
         "date": "2026-12-20",
         "group": "B",
         "time": "17:45",
         "home": "ESMTK Jégpárducok B",
-        "away": "Ligeti Jégkásák B"
+        "away": "Ligeti Jégkásák B",
+        "hs": 12,
+        "as": 1
       },
       {
         "date": "2027-01-17",
@@ -852,6 +856,15 @@ window.LEAGUES = {
     ],
     "scorers": [
       {
+        "name": "Kokán Bálint",
+        "team": "ESMTK Jégpárducok B",
+        "gp": 4,
+        "g": 14,
+        "a": 2,
+        "pts": 16,
+        "pim": 4
+      },
+      {
         "name": "Erdős Péter",
         "team": "DJK SE",
         "gp": 4,
@@ -868,15 +881,6 @@ window.LEAGUES = {
         "a": 3,
         "pts": 13,
         "pim": 2
-      },
-      {
-        "name": "Kokán Bálint",
-        "team": "ESMTK Jégpárducok B",
-        "gp": 3,
-        "g": 10,
-        "a": 2,
-        "pts": 12,
-        "pim": 4
       },
       {
         "name": "Balázs Levente",
@@ -906,6 +910,15 @@ window.LEAGUES = {
         "pim": 0
       },
       {
+        "name": "Bonhardt Tibor",
+        "team": "ESMTK Jégpárducok B",
+        "gp": 4,
+        "g": 5,
+        "a": 3,
+        "pts": 8,
+        "pim": 0
+      },
+      {
         "name": "Csaplár Krisztián",
         "team": "Tatabányai Polipok",
         "gp": 4,
@@ -920,6 +933,15 @@ window.LEAGUES = {
         "gp": 4,
         "g": 4,
         "a": 4,
+        "pts": 8,
+        "pim": 0
+      },
+      {
+        "name": "Mihalecz Dávid",
+        "team": "ESMTK Jégpárducok B",
+        "gp": 4,
+        "g": 0,
+        "a": 8,
         "pts": 8,
         "pim": 0
       },
@@ -945,7 +967,7 @@ window.LEAGUES = {
       {
         "name": "Kokán Mihály",
         "team": "ESMTK Jégpárducok B",
-        "gp": 3,
+        "gp": 4,
         "g": 4,
         "a": 3,
         "pts": 7,
@@ -961,30 +983,12 @@ window.LEAGUES = {
         "pim": 2
       },
       {
-        "name": "Bonhardt Tibor",
+        "name": "Hufnagl László",
         "team": "ESMTK Jégpárducok B",
-        "gp": 3,
-        "g": 4,
-        "a": 1,
-        "pts": 5,
-        "pim": 0
-      },
-      {
-        "name": "Szatmári Ferenc",
-        "team": "Ligeti Jégkásák B",
         "gp": 4,
-        "g": 4,
+        "g": 5,
         "a": 1,
-        "pts": 5,
-        "pim": 4
-      },
-      {
-        "name": "Csonka János",
-        "team": "DJK SE",
-        "gp": 5,
-        "g": 2,
-        "a": 3,
-        "pts": 5,
+        "pts": 6,
         "pim": 0
       }
     ],
@@ -6283,4 +6287,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-19T23:47:28.724Z";
+window.LEAGUES_FRISSITVE = "2026-12-21T00:17:27.350Z";
