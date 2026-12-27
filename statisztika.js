@@ -58,6 +58,7 @@ const MECCS_VIDEOK = {
   "2026-11-22|ob4c": { mjsz: "6acb0d5fafd804d213bee9c1", mappa: "2026-11-22_Kohasz_4-0" },
   "2026-11-22|ob4d": { mjsz: "6af08401a3f0bcbeb3c306e5", mappa: "2026-11-22_ESMTK-Jegparducok-B_3-6" },
   "2026-11-29|ob4c": { mjsz: "6af931df35f2a635ae505633", mappa: "2026-11-29_Ujpesti-Ragadozok_13-2" },
+  "2026-12-19|ob4d": { mjsz: "6b14ef6f773df64e08b4c2a5", mappa: "2026-12-19_Korongozoo-VALOR_6-3" },
 };
 
 // GÓLVIDEÓK (mp4) – a kivágott gólklipek, meccsenként egy mappában.
@@ -142,7 +143,7 @@ const KLIPPEK = [
     ["Visnyei Balázs", "29:07", 4085],
     ["Fischer Zsolt", "32:42", 4536],
     ["Maszat", "39:38", 5236],
-    ["Pintér Mátyás", "40:29", 6308],
+    ["László Zoltán", "40:29", 6308],
     ["Visnyei Balázs", "41:20", 6406],
     ["Tobik János", "43:00", 6557],
     ["Varga Attila", "53:37", 7557],
@@ -176,6 +177,15 @@ const KLIPPEK = [
     ["Schmidt Zsolt", "48:34", 7057],
     ["Kovács Péter", "53:42", 7737],
     ["Tobik János", "56:45", 8006],
+  ]),
+  // Ice Unicorns – Korongozoo VALOR 6–3
+  ...meccsKlippek("2026-12-19", "ob4d", [
+    ["Pöttömke", "20:36", 2915],
+    ["Pöttömke", "30:06", 3780],
+    ["Vajda Krisztián", "36:14", 4341],
+    ["Kis Balázs", "46:24", 6380],
+    ["Incze Péter", "47:33", 6500],
+    ["Incze Péter", "57:35", 7552],
   ]),
 ];
 
