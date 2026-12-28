@@ -6,7 +6,7 @@
 // pedig időzítve lefuttatja, és commitolja, ha változott valami.
 //
 // Szezon: 2026-2027
-// Utolsó frissítés: 2026-12-21T00:17:27.350Z
+// Utolsó frissítés: 2026-12-28T00:47:09.356Z
 //
 // A LEAGUES mezőinek jelentését a bajnoksag.js, a GAME_STATS-ét a
 // statisztika.js tetején lévő leírás mondja el.
@@ -1613,6 +1613,13 @@ window.LEAGUES = {
         "as": 4
       },
       {
+        "date": "2027-01-08",
+        "group": "B",
+        "time": "21:00",
+        "home": "Séra Team",
+        "away": "Újpesti Ragadozók"
+      },
+      {
         "date": "2027-01-10",
         "group": "A",
         "home": "Algyői Olajosok",
@@ -1635,12 +1642,6 @@ window.LEAGUES = {
         "group": "B",
         "home": "ESMTK Jégtörők",
         "away": "Lehel HC Amatőr"
-      },
-      {
-        "date": "2027-01-10",
-        "group": "B",
-        "home": "Séra Team",
-        "away": "Újpesti Ragadozók"
       },
       {
         "date": "2027-01-10",
@@ -6287,4 +6288,4 @@ window.GAME_STATS = [
   }
 ];
 
-window.LEAGUES_FRISSITVE = "2026-12-21T00:17:27.350Z";
+window.LEAGUES_FRISSITVE = "2026-12-28T00:47:09.356Z";
